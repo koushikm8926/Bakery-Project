@@ -22,6 +22,14 @@ export interface Product {
   deliveryInfo?: string;
 }
 
+// Categories that can be baked either Veg (eggless) or Non-Veg (with egg),
+// so the shopper is asked to pick before paying.
+export const EGG_CHOICE_CATEGORIES: Product['category'][] = ['cakes'];
+
+export function hasEggChoice(product: Product): boolean {
+  return EGG_CHOICE_CATEGORIES.includes(product.category);
+}
+
 export const CATEGORIES = [
   { id: 'all', name: 'All Products', icon: 'LayoutGrid', count: 68 },
   { id: 'cakes', name: 'Cakes', icon: 'Cake', count: 24, image: '/images/products/hero-cake.jpg' },

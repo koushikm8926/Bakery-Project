@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { useCart, Order } from "@/context/CartContext";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
+import { hasEggChoice } from "@/data/products";
+import { EggPreferenceToggle } from "@/components/cart/EggPreferenceToggle";
 import {
   GPayBadge,
   PhonePeBadge,
@@ -45,6 +47,7 @@ export default function CheckoutPage() {
     totalAmount,
     cartCount,
     placeOrder,
+    setEggPreference,
     isHydrated,
   } = useCart();
 
@@ -513,8 +516,14 @@ export default function CheckoutPage() {
               <span className="text-xs font-bold text-[#8C7A6B]">{cartCount} Items</span>
             </div>
 
+            {cart.some((item) => hasEggChoice(item.product)) && (
+              <p className="text-[11px] text-[#5C4535] bg-[#FFF6E5] border border-[#FDE68A] rounded-xl px-3 py-2">
+                Our cakes can be baked Veg (eggless) or Non-Veg (with egg). Pick one for each cake before you pay.
+              </p>
+            )}
+
             {/* Selected Items Previews */}
-            <div className="space-y-3 divide-y divide-[#F5EDE3] max-h-64 overflow-y-auto pr-1">
+            <div className="space-y-3 divide-y divide-[#F5EDE3] max-h-80 overflow-y-auto pr-1">
               {cart.map((item) => {
                 let multiplier = 1;
                 if (item.weight === "1kg") multiplier = 1.35;
@@ -522,23 +531,32 @@ export default function CheckoutPage() {
                 const unitPrice = Math.round(item.product.price * multiplier);
 
                 return (
-                  <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3">
-                    <img
-                      src={item.product.image}
-                      alt={item.product.name}
-                      className="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#EADBCE]"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-[#2B170B] truncate">
-                        {item.product.name}
-                      </p>
-                      <p className="text-[10px] text-[#8C7A6B]">
-                        {item.weight || "500g"} &bull; {item.isEggless ? "Eggless" : "With Egg"} &bull; Qty {item.quantity}
-                      </p>
+                  <div key={item.id} className="pt-3 first:pt-0 space-y-2">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={item.product.image}
+                        alt={item.product.name}
+                        className="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#EADBCE]"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-[#2B170B] truncate">
+                          {item.product.name}
+                        </p>
+                        <p className="text-[10px] text-[#8C7A6B]">
+                          {item.weight || "500g"} &bull; {item.isEggless ? "Veg (Eggless)" : "Non-Veg (With Egg)"} &bull; Qty {item.quantity}
+                        </p>
+                      </div>
+                      <span className="text-xs font-bold text-[#2B170B]">
+                        R{unitPrice * item.quantity}
+                      </span>
                     </div>
-                    <span className="text-xs font-bold text-[#2B170B]">
-                      R{unitPrice * item.quantity}
-                    </span>
+                    {hasEggChoice(item.product) && (
+                      <EggPreferenceToggle
+                        size="xs"
+                        isEggless={item.isEggless}
+                        onChange={(veg) => setEggPreference(item.id, veg)}
+                      />
+                    )}
                   </div>
                 );
               })}

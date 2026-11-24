@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -22,10 +22,14 @@ import {
 import { PRODUCTS, CATEGORIES } from "@/data/products";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { AutoScrollingReviews } from "@/components/home/AutoScrollingReviews";
+import { useHomeMotion } from "@/components/home/useHomeMotion";
+import { Magnetic } from "@/components/motion/Magnetic";
 
 export default function HomePage() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useHomeMotion(pageRef);
 
   const bestsellers = PRODUCTS.filter((p) => p.isBestseller).slice(0, 5);
   const newArrivals = PRODUCTS.filter((p) => p.isNewArrival || p.category === "pastries").slice(0, 5);
@@ -77,13 +81,14 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-16 pb-16">
+    <div ref={pageRef} className="space-y-16 pb-16">
       {/* 1. HERO SECTION */}
-      <section className="relative bg-[#200C06] text-white overflow-hidden pt-12 pb-20 md:pt-16 md:pb-24">
+      <section data-hero-section className="relative bg-[#200C06] text-white overflow-hidden pt-12 pb-20 md:pt-16 md:pb-24">
         {/* Ambient atmospheric backdrop */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {/* Subtle blurred bakery backdrop texture */}
-          <div 
+          <div
+            data-hero="backdrop"
             className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity filter blur-[1px] scale-105"
             style={{ backgroundImage: `url('/images/banners/hero-banner-luxury.jpg')` }}
           />
@@ -105,36 +110,38 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E58B23]/15 border border-[#E58B23]/35 text-[#F5B041] text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-sm">
+              <div data-hero="eyebrow" className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E58B23]/15 border border-[#E58B23]/35 text-[#F5B041] text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-[#FBBF24]" />
                 <span>Handcrafted With Passion</span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.8rem] font-bold leading-[1.12] tracking-tight text-[#FFF8EE]">
+              <h1 data-hero="title" className="font-serif text-4xl sm:text-5xl lg:text-[3.8rem] font-bold leading-[1.12] tracking-tight text-[#FFF8EE]">
                 Freshly Baked <br />
                 <span className="text-[#FBBF24] italic font-normal font-serif">Happiness</span> for Every Occasion
               </h1>
 
               {/* Heart & Filigree Flourish */}
-              <div className="flex items-center justify-center lg:justify-start gap-3">
+              <div data-hero="flourish" className="flex items-center justify-center lg:justify-start gap-3">
                 <div className="h-[1.5px] w-14 bg-gradient-to-r from-transparent via-[#E58B23] to-[#D97706]"></div>
                 <Heart className="w-4 h-4 text-[#F5B041] fill-[#E58B23]" />
                 <div className="h-[1.5px] w-14 bg-gradient-to-l from-transparent via-[#E58B23] to-[#D97706]"></div>
               </div>
 
-              <p className="text-base sm:text-lg text-[#E8DCD0] max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
+              <p data-hero="copy" className="text-base sm:text-lg text-[#E8DCD0] max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
                 Indulgent celebration cakes, flaky artisanal pastries, wholesome sourdough breads, and handcrafted treats — baked daily with pure Belgian cocoa, European butter, and boundless love.
               </p>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                <Link
-                  href="/shop"
-                  className="group bg-[#8B1E2D] hover:bg-[#A32235] text-white font-semibold text-sm sm:text-base px-8 py-3.5 rounded-full flex items-center gap-2.5 transition-all duration-300 shadow-xl shadow-red-950/40 hover:shadow-red-900/60 hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  <span>Shop Now</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
+              <div data-hero="ctas" className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                <Magnetic>
+                  <Link
+                    href="/shop"
+                    className="btn-sheen group bg-[#8B1E2D] hover:bg-[#A32235] text-white font-semibold text-sm sm:text-base px-8 py-3.5 rounded-full flex items-center gap-2.5 transition-[background-color,box-shadow,scale] duration-300 shadow-xl shadow-red-950/40 hover:shadow-red-900/60 active:scale-[0.97]"
+                  >
+                    <span>Shop Now</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                  </Link>
+                </Magnetic>
 
                 <Link
                   href="/shop"
@@ -145,7 +152,7 @@ export default function HomePage() {
               </div>
 
               {/* Quick Trust Highlights */}
-              <div className="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-[#D8C7B8] border-t border-[#4A2011]/60">
+              <div data-hero="trust" className="pt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-[#D8C7B8] border-t border-[#4A2011]/60">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-emerald-400"></div>
                   <span>Baked Fresh Every 4 Hours</span>
@@ -162,27 +169,27 @@ export default function HomePage() {
             </div>
 
             {/* Right Hero Visual */}
-            <div className="lg:col-span-5 relative flex justify-center items-center">
+            <div data-hero-parallax className="lg:col-span-5 relative flex justify-center items-center">
               {/* Golden Ambient Glow Halo */}
-              <div className="absolute -inset-4 bg-gradient-to-tr from-[#D97706]/30 via-[#F59E0B]/20 to-[#8B1E2D]/20 rounded-full blur-3xl pointer-events-none scale-110" />
+              <div data-hero="glow" className="absolute -inset-4 bg-gradient-to-tr from-[#D97706]/30 via-[#F59E0B]/20 to-[#8B1E2D]/20 rounded-full blur-3xl pointer-events-none scale-110" />
 
               {/* Concentric Decorative Rings */}
-              <div className="absolute -inset-2 sm:-inset-4 rounded-full border border-[#E58B23]/25 scale-105 pointer-events-none" />
-              <div className="absolute -inset-6 sm:-inset-8 rounded-full border border-dashed border-[#E58B23]/15 scale-110 pointer-events-none animate-spin-slow" />
+              <div data-hero="ring" className="absolute -inset-2 sm:-inset-4 rounded-full border border-[#E58B23]/25 scale-105 pointer-events-none" />
+              <div data-hero="ring" className="absolute -inset-6 sm:-inset-8 rounded-full border border-dashed border-[#E58B23]/15 scale-110 pointer-events-none animate-spin-slow" />
 
               {/* The Hero Cake Showcase Card */}
-              <div className="relative w-80 sm:w-96 lg:w-[440px] aspect-square rounded-3xl overflow-hidden shadow-[0_30px_70px_-15px_rgba(0,0,0,0.8)] border border-[#E58B23]/35 bg-gradient-to-b from-[#351508] to-[#180803] group">
+              <div data-hero="visual" className="relative w-80 sm:w-96 lg:w-[440px] aspect-square rounded-3xl overflow-hidden shadow-[0_30px_70px_-15px_rgba(0,0,0,0.8)] border border-[#E58B23]/35 bg-gradient-to-b from-[#351508] to-[#180803] group">
                 <img
                   src="/images/products/hero-cake-luxury-square.jpg"
                   alt="Showstopper Belgian Chocolate Truffle Cake on Golden Stand"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                  className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
 
                 {/* Subtle vignette for artistic depth */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1A0A04]/90 via-transparent to-black/20 pointer-events-none" />
 
                 {/* Floating Rating Badge (Top-Left) */}
-                <div className="absolute top-4 left-4 bg-[#1F0C05]/85 backdrop-blur-md border border-[#E58B23]/40 px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
+                <div data-hero="badge-top" className="absolute top-4 left-4 bg-[#1F0C05]/85 backdrop-blur-md border border-[#E58B23]/40 px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
                   <div className="flex items-center text-[#FBBF24]">
                     <Star className="w-3.5 h-3.5 fill-[#FBBF24]" />
                   </div>
@@ -191,7 +198,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Floating Signature Badge (Bottom) */}
-                <div className="absolute bottom-4 left-4 right-4 bg-[#1F0C05]/92 backdrop-blur-md border border-[#E58B23]/40 p-3.5 rounded-2xl flex items-center justify-between shadow-2xl">
+                <div data-hero="badge-bottom" className="absolute bottom-4 left-4 right-4 bg-[#1F0C05]/92 backdrop-blur-md border border-[#E58B23]/40 p-3.5 rounded-2xl flex items-center justify-between shadow-2xl">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E58B23] to-[#8B1E2D] flex items-center justify-center shadow-md shrink-0">
                       <Cake className="w-5 h-5 text-white" />
@@ -272,7 +279,7 @@ export default function HomePage() {
 
       {/* 3. SHOP BY CATEGORY */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center space-y-2 mb-10">
+        <div data-reveal="heading" className="text-center space-y-2 mb-10">
           <div className="flex items-center justify-center gap-3">
             <Wheat className="w-5 h-5 text-[#D97706]" />
             <h2 className="font-serif text-3xl font-bold text-[#2B170B]">Shop by Category</h2>
@@ -283,18 +290,18 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+        <div data-reveal="stagger" className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
           {CATEGORIES.filter((c) => c.id !== "all").map((cat) => (
             <Link
               key={cat.id}
               href={`/shop?category=${cat.id}`}
-              className="group flex flex-col items-center bg-white rounded-2xl p-3 border border-[#F0E5D8] hover:border-[#D97706] hover:shadow-lg transition-all text-center"
+              className="group flex flex-col items-center bg-white rounded-2xl p-3 border border-[#F0E5D8] hover:border-[#D97706] hover:shadow-lg hover:-translate-y-1 transition-[translate,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] text-center"
             >
               <div className="w-24 h-24 rounded-full overflow-hidden bg-[#FAF6EE] mb-3 border-2 border-transparent group-hover:border-[#E58B23] transition-colors">
                 <img
                   src={cat.image || "/images/products/hero-cake.jpg"}
                   alt={cat.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
               </div>
               <span className="font-semibold text-xs text-[#2B170B] group-hover:text-[#8B1E2D] transition-colors">
@@ -310,7 +317,7 @@ export default function HomePage() {
 
       {/* 4. BESTSELLERS */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center space-y-2 mb-10">
+        <div data-reveal="heading" className="text-center space-y-2 mb-10">
           <div className="flex items-center justify-center gap-3">
             <Wheat className="w-5 h-5 text-[#D97706]" />
             <h2 className="font-serif text-3xl font-bold text-[#2B170B]">Bestsellers</h2>
@@ -321,7 +328,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+        <div data-reveal="stagger" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {bestsellers.map((product) => (
             <ProductCard key={product.id} product={product} showBadge="bestseller" />
           ))}
@@ -330,7 +337,7 @@ export default function HomePage() {
 
       {/* 5. FRESH FROM THE OVEN (NEW ARRIVALS) */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center space-y-2 mb-10">
+        <div data-reveal="heading" className="text-center space-y-2 mb-10">
           <div className="flex items-center justify-center gap-3">
             <Wheat className="w-5 h-5 text-[#D97706]" />
             <h2 className="font-serif text-3xl font-bold text-[#2B170B]">Fresh from the Oven</h2>
@@ -341,7 +348,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+        <div data-reveal="stagger" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {newArrivals.map((product) => (
             <ProductCard key={product.id} product={product} showBadge="new" />
           ))}
@@ -350,15 +357,16 @@ export default function HomePage() {
 
       {/* 6. SPECIAL PROMO BANNER: BAKERY GIFT BOXES */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#240D04] via-[#351508] to-[#200B03] text-white p-6 sm:p-8 md:p-12 shadow-2xl border border-[#4E2413]">
+        <div data-reveal="stage" className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#240D04] via-[#351508] to-[#200B03] text-white p-6 sm:p-8 md:p-12 shadow-2xl border border-[#4E2413]">
           {/* Subtle golden ambient background glow */}
           <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-[#E58B23]/10 rounded-full blur-3xl pointer-events-none"></div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Box Image - seamlessly styled without harsh borders */}
             <div className="md:col-span-6 flex justify-center md:justify-start">
-              <div className="relative w-full max-w-md aspect-[16/10] rounded-2xl overflow-hidden shadow-2xl transition-transform duration-500 hover:scale-102">
+              <div className="relative w-full max-w-md aspect-[16/10] rounded-2xl overflow-hidden shadow-2xl transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]">
                 <img
+                  data-parallax="7"
                   src="/images/products/bakery-gift-box.jpg"
                   alt="Sandton Bakery Curated Gift Box"
                   className="w-full h-full object-cover"
@@ -367,7 +375,7 @@ export default function HomePage() {
             </div>
 
             {/* Content - matching UI mockup */}
-            <div className="md:col-span-6 space-y-4 text-center md:text-left">
+            <div data-reveal="children" className="md:col-span-6 space-y-4 text-center md:text-left">
               <div>
                 <span className="text-[11px] font-bold tracking-[0.25em] uppercase text-[#F5B041]">
                   Special Offer
@@ -392,7 +400,7 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/shop?category=bakery-items"
-                  className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full border-2 border-[#E58B23] bg-transparent hover:bg-[#E58B23] text-[#FBBF24] hover:text-[#240D04] font-bold text-xs transition-all shadow-md active:scale-95 group"
+                  className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full border-2 border-[#E58B23] bg-transparent hover:bg-[#E58B23] text-[#FBBF24] hover:text-[#240D04] font-bold text-xs transition-[background-color,color,scale] duration-300 shadow-md active:scale-95 group"
                 >
                   <span>Shop Gift Boxes</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -405,7 +413,7 @@ export default function HomePage() {
 
       {/* 7. PERFECT FOR EVERY OCCASION */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center space-y-2 mb-10">
+        <div data-reveal="heading" className="text-center space-y-2 mb-10">
           <div className="flex items-center justify-center gap-3">
             <Wheat className="w-5 h-5 text-[#D97706]" />
             <h2 className="font-serif text-3xl font-bold text-[#2B170B]">Perfect for Every Occasion</h2>
@@ -416,18 +424,18 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div data-reveal="stagger" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           {occasions.map((occ, i) => (
             <Link
               key={i}
               href={occ.link}
-              className="group bg-white rounded-2xl overflow-hidden border border-[#F0E5D8] hover:border-[#D97706] hover:shadow-lg transition-all"
+              className="group bg-white rounded-2xl overflow-hidden border border-[#F0E5D8] hover:border-[#D97706] hover:shadow-lg hover:-translate-y-1 transition-[translate,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
               <div className="aspect-square overflow-hidden bg-[#FAF6EE]">
                 <img
                   src={occ.image}
                   alt={occ.title}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
               </div>
               <div className="p-3 text-center">
@@ -448,6 +456,7 @@ export default function HomePage() {
             <div className="lg:col-span-5">
               <div className="rounded-2xl overflow-hidden shadow-xl border-4 border-white aspect-4/3">
                 <img
+                  data-parallax="8"
                   src="/images/products/bread-sourdough.jpg"
                   alt="Artisanal Sourdough Bread Loaf"
                   className="w-full h-full object-cover"
@@ -456,7 +465,7 @@ export default function HomePage() {
             </div>
 
             {/* Story Text */}
-            <div className="lg:col-span-7 space-y-4">
+            <div data-reveal="children" className="lg:col-span-7 space-y-4">
               <span className="text-[11px] font-bold tracking-widest uppercase text-[#C2410C]">
                 The Sandton Bakery Story
               </span>
@@ -480,10 +489,10 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 bg-[#8B1E2D] hover:bg-[#6E1422] text-white text-xs font-semibold px-6 py-3 rounded-full transition-colors shadow-md"
+                  className="btn-sheen group inline-flex items-center gap-2 bg-[#8B1E2D] hover:bg-[#6E1422] text-white text-xs font-semibold px-6 py-3 rounded-full transition-colors shadow-md"
                 >
                   <span>Learn More About Us</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
               </div>
             </div>
@@ -493,7 +502,7 @@ export default function HomePage() {
 
       {/* 9. WHY CHOOSE SANDTON BAKERY */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center space-y-2 mb-10">
+        <div data-reveal="heading" className="text-center space-y-2 mb-10">
           <h2 className="font-serif text-3xl font-bold text-[#2B170B]">
             Why Choose Sandton Bakery
           </h2>
@@ -502,7 +511,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div data-reveal="stagger" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           {[
             { title: "Premium Quality", desc: "Finest ingredients for exceptional taste" },
             { title: "Delicious Taste", desc: "Baked to perfection, always" },
@@ -513,9 +522,9 @@ export default function HomePage() {
           ].map((item, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-2xl p-4 border border-[#F0E5D8] text-center space-y-2 hover:shadow-md transition-shadow"
+              className="group bg-white rounded-2xl p-4 border border-[#F0E5D8] text-center space-y-2 hover:shadow-[0_18px_32px_-20px_rgba(58,20,7,0.35)] hover:-translate-y-1 transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
-              <div className="w-10 h-10 rounded-full bg-[#FFF6E5] text-[#D97706] flex items-center justify-center mx-auto">
+              <div className="w-10 h-10 rounded-full bg-[#FFF6E5] text-[#D97706] flex items-center justify-center mx-auto transition-[scale,background-color] duration-500 group-hover:scale-110 group-hover:bg-[#FDEBC8]">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <h4 className="font-semibold text-xs text-[#2B170B]">{item.title}</h4>
@@ -527,7 +536,7 @@ export default function HomePage() {
 
       {/* 10. SPECIAL OFFERS & SEASONAL HIGHLIGHTS */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center space-y-2 mb-10">
+        <div data-reveal="heading" className="text-center space-y-2 mb-10">
           <div className="flex items-center justify-center gap-3">
             <Wheat className="w-5 h-5 text-[#D97706]" />
             <h2 className="font-serif text-3xl font-bold text-[#2B170B]">
@@ -540,9 +549,9 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div data-reveal="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card 1 */}
-          <div className="bg-[#FAF5EE] rounded-2xl p-6 border border-[#EADBCE] flex items-center justify-between gap-4">
+          <div className="group bg-[#FAF5EE] rounded-2xl p-6 border border-[#EADBCE] flex items-center justify-between gap-4 hover:border-[#E2C9AE] hover:shadow-[0_20px_36px_-22px_rgba(58,20,7,0.4)] transition-[box-shadow,border-color] duration-500">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] bg-[#FFF0E0] px-2 py-0.5 rounded">
                 Seasonal
@@ -560,12 +569,12 @@ export default function HomePage() {
             <img
               src="/images/products/chocolate-pastry.jpg"
               alt="Festive Desserts"
-              className="w-24 h-24 rounded-xl object-cover shrink-0 shadow-sm"
+              className="w-24 h-24 rounded-xl object-cover shrink-0 shadow-sm transition-[scale,rotate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] group-hover:rotate-2"
             />
           </div>
 
           {/* Card 2 */}
-          <div className="bg-[#FAF5EE] rounded-2xl p-6 border border-[#EADBCE] flex items-center justify-between gap-4">
+          <div className="group bg-[#FAF5EE] rounded-2xl p-6 border border-[#EADBCE] flex items-center justify-between gap-4 hover:border-[#E2C9AE] hover:shadow-[0_20px_36px_-22px_rgba(58,20,7,0.4)] transition-[box-shadow,border-color] duration-500">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] bg-[#FFF0E0] px-2 py-0.5 rounded">
                 Popular
@@ -583,12 +592,12 @@ export default function HomePage() {
             <img
               src="/images/products/croissants.jpg"
               alt="Tea-time treats"
-              className="w-24 h-24 rounded-xl object-cover shrink-0 shadow-sm"
+              className="w-24 h-24 rounded-xl object-cover shrink-0 shadow-sm transition-[scale,rotate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] group-hover:rotate-2"
             />
           </div>
 
           {/* Card 3 */}
-          <div className="bg-[#FAF5EE] rounded-2xl p-6 border border-[#EADBCE] flex items-center justify-between gap-4">
+          <div className="group bg-[#FAF5EE] rounded-2xl p-6 border border-[#EADBCE] flex items-center justify-between gap-4 hover:border-[#E2C9AE] hover:shadow-[0_20px_36px_-22px_rgba(58,20,7,0.4)] transition-[box-shadow,border-color] duration-500">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] bg-[#FFF0E0] px-2 py-0.5 rounded">
                 Gifting
@@ -606,7 +615,7 @@ export default function HomePage() {
             <img
               src="/images/products/bakery-gift-box.jpg"
               alt="Gift Boxes"
-              className="w-24 h-24 rounded-xl object-cover shrink-0 shadow-sm"
+              className="w-24 h-24 rounded-xl object-cover shrink-0 shadow-sm transition-[scale,rotate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] group-hover:rotate-2"
             />
           </div>
         </div>
@@ -617,7 +626,7 @@ export default function HomePage() {
 
       {/* 12. A PEEK INTO OUR BAKERY (INSTAGRAM GALLERY) */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="text-center space-y-2 mb-8">
+        <div data-reveal="heading" className="text-center space-y-2 mb-8">
           <h2 className="font-serif text-2xl font-bold text-[#2B170B]">
             A Peek into Our Bakery
           </h2>
@@ -626,7 +635,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div data-reveal="stagger" className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {galleryImages.map((src, i) => (
             <div
               key={i}
@@ -635,7 +644,7 @@ export default function HomePage() {
               <img
                 src={src}
                 alt="Bakery peek"
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
               <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                 <Heart className="w-5 h-5 fill-white" />
@@ -647,7 +656,7 @@ export default function HomePage() {
 
       {/* 13. NEWSLETTER BANNER */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="bg-[#8B1E2D] rounded-3xl p-8 md:p-10 text-white shadow-xl">
+        <div data-reveal="stage" className="bg-[#8B1E2D] rounded-3xl p-8 md:p-10 text-white shadow-xl">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="space-y-1 text-center lg:text-left">
               <h3 className="font-serif text-2xl sm:text-3xl font-bold">
@@ -672,7 +681,7 @@ export default function HomePage() {
               />
               <button
                 type="submit"
-                className="bg-[#2D1208] hover:bg-[#1E0B05] text-[#FBBF24] font-bold text-xs sm:text-sm px-6 py-3 rounded-full flex items-center gap-1.5 transition-colors shrink-0"
+                className="btn-sheen bg-[#2D1208] hover:bg-[#1E0B05] text-[#FBBF24] font-bold text-xs sm:text-sm px-6 py-3 rounded-full flex items-center gap-1.5 transition-[background-color,scale] duration-300 active:scale-95 shrink-0"
               >
                 <span>{newsletterSubscribed ? "Subscribed!" : "Subscribe"}</span>
                 <Send className="w-3.5 h-3.5" />

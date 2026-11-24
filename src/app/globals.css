@@ -76,3 +76,77 @@
 .animate-marquee-reverse:hover {
   animation-play-state: paused;
 }
+
+/* ------------------------------------------------------------------ */
+/* Motion system                                                       */
+/* ------------------------------------------------------------------ */
+
+/* Lenis smooth scroll (recommended base styles) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/*
+ * Hero elements start hidden only when JS has confirmed motion is allowed
+ * (the `motion-ok` class is set by an inline script in <head>), so there is
+ * no flash before the entrance timeline runs. The delayed keyframe is a
+ * failsafe: if the script never runs, the content still appears.
+ */
+.motion-ok [data-hero] {
+  visibility: hidden;
+  animation: motion-failsafe 0s 3s forwards;
+}
+@keyframes motion-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+/* SplitText line masks: keep descenders and italic overhangs visible */
+.split-line-mask {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Light sheen that sweeps across primary buttons on hover */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 236, 200, 0.28) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-sheen:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Respect reduced motion for the existing CSS loops */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-spin-slow {
+    animation: none;
+  }
+}

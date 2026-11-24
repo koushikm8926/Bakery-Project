@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Heart, ShoppingBag, Star } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Heart, ShoppingBag, Star } from "lucide-react";
 import { Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 
@@ -14,16 +15,36 @@ interface ProductCardProps {
 export function ProductCard({ product, showBadge }: ProductCardProps) {
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
   const isFavorite = isInWishlist(product.id);
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (addedTimer.current) clearTimeout(addedTimer.current);
+  }, []);
+
+  const handleAdd = () => {
+    addToCart(product, 1);
+    setJustAdded(true);
+    if (addedTimer.current) clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setJustAdded(false), 1400);
+  };
 
   return (
-    <div className="group bg-white rounded-2xl border border-[#F0E5D8] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+    // Outer wrapper is left free for scroll-reveal transforms; the inner
+    // motion layer owns the hover lift so the two never fight.
+    <div className="h-full">
+    <motion.div
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 320, damping: 24, mass: 0.7 }}
+      className="group h-full bg-white rounded-2xl border border-[#F0E5D8] overflow-hidden shadow-sm hover:shadow-[0_22px_40px_-18px_rgba(58,20,7,0.35)] hover:border-[#EAD3BC] transition-[box-shadow,border-color] duration-500 flex flex-col"
+    >
       {/* Product Image & Badges */}
       <div className="relative aspect-square overflow-hidden bg-[#FAF6EE]">
         <Link href={`/products/${product.slug}`} className="block w-full h-full">
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover group-hover:scale-[1.07] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
         </Link>
 
@@ -44,12 +65,21 @@ export function ProductCard({ product, showBadge }: ProductCardProps) {
             e.preventDefault();
             toggleWishlist(product.id);
           }}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#8B1E2D] flex items-center justify-center shadow-md transition-transform hover:scale-110"
-          aria-label="Wishlist"
+          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#8B1E2D] flex items-center justify-center shadow-md transition-transform hover:scale-110 active:scale-95"
+          aria-label={isFavorite ? "Remove from wishlist" : "Add to wishlist"}
+          aria-pressed={isFavorite}
         >
-          <Heart
-            className={`w-4 h-4 ${isFavorite ? "fill-[#8B1E2D] text-[#8B1E2D]" : "text-[#786558]"}`}
-          />
+          <motion.span
+            key={isFavorite ? "fav" : "not-fav"}
+            initial={isFavorite ? { scale: 0.4 } : false}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 520, damping: 14 }}
+            className="flex"
+          >
+            <Heart
+              className={`w-4 h-4 ${isFavorite ? "fill-[#8B1E2D] text-[#8B1E2D]" : "text-[#786558]"}`}
+            />
+          </motion.span>
         </button>
 
         {/* Eggless badge */}
@@ -100,15 +130,38 @@ export function ProductCard({ product, showBadge }: ProductCardProps) {
             )}
           </div>
 
-          <button
-            onClick={() => addToCart(product, 1)}
-            className="w-full bg-[#8B1E2D] hover:bg-[#701522] text-white text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm active:scale-95"
+          <motion.button
+            onClick={handleAdd}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 500, damping: 30 }}
+            className="btn-sheen w-full bg-[#8B1E2D] hover:bg-[#701522] text-white text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Add to Cart</span>
-          </button>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={justAdded ? "added" : "add"}
+                initial={{ y: 12, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -12, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                className="flex items-center gap-2"
+              >
+                {justAdded ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Added</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span>Add to Cart</span>
+                  </>
+                )}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
         </div>
       </div>
+    </motion.div>
     </div>
   );
 }

@@ -7,6 +7,11 @@ import { TopBar } from "@/components/layout/TopBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Toast } from "@/components/ui/Toast";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+
+// Runs before first paint: marks the document as motion-capable so hero
+// elements can start hidden without flashing. Skipped for reduced motion.
+const motionFlagScript = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion-ok")}catch(e){}`;
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -32,8 +37,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
+    <html
+      lang="en"
+      className={`${playfair.variable} ${jakarta.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionFlagScript }} />
+      </head>
       <body className="font-sans antialiased bg-[#FFFDF9] text-[#2B170B] min-h-screen flex flex-col">
+        <MotionProvider>
         <CartProvider>
           <TopBar />
           <Suspense fallback={<div className="h-16 bg-[#FFFDF9]" />}>
@@ -43,6 +56,7 @@ export default function RootLayout({
           <Footer />
           <Toast />
         </CartProvider>
+        </MotionProvider>
       </body>
     </html>
   );

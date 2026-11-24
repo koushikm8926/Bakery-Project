@@ -15,7 +15,8 @@ import {
   Info,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { PRODUCTS } from "@/data/products";
+import { PRODUCTS, hasEggChoice } from "@/data/products";
+import { EggPreferenceToggle } from "@/components/cart/EggPreferenceToggle";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 
 export default function CartPage() {
@@ -24,6 +25,7 @@ export default function CartPage() {
     cart,
     removeFromCart,
     updateQuantity,
+    setEggPreference,
     clearCart,
     cartSubtotal,
     deliveryCharge,
@@ -143,8 +145,14 @@ export default function CartPage() {
                           <p className="text-xs text-[#8C7A6B] line-clamp-1">
                             {item.product.shortDescription}
                           </p>
-                          <div className="flex items-center gap-2 pt-0.5">
-                            {item.isEggless ? (
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            {hasEggChoice(item.product) ? (
+                              <EggPreferenceToggle
+                                size="xs"
+                                isEggless={item.isEggless}
+                                onChange={(veg) => setEggPreference(item.id, veg)}
+                              />
+                            ) : item.isEggless ? (
                               <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                 🌱 Eggless
                               </span>

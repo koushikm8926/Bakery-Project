@@ -32,6 +32,7 @@ interface CartContextType {
   addToCart: (product: Product, quantity?: number, weight?: string, isEggless?: boolean) => void;
   removeFromCart: (cartItemId: string) => void;
   updateQuantity: (cartItemId: string, newQuantity: number) => void;
+  setEggPreference: (cartItemId: string, isEggless: boolean) => void;
   clearCart: () => void;
   toggleWishlist: (productId: string) => void;
   isInWishlist: (productId: string) => boolean;
@@ -223,6 +224,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
+  // Switch a cart line between Veg (eggless) and Non-Veg (with egg). The egg
+  // choice is part of the line id, so if the other variant is already in the
+  // cart the two lines are merged.
+  const setEggPreference = (cartItemId: string, isEggless: boolean) => {
+    setCart((prev) => {
+      const target = prev.find((item) => item.id === cartItemId);
+      if (!target || target.isEggless === isEggless) return prev;
+      const newId = `${target.product.id}-${target.weight}-${isEggless ? "eggless" : "egg"}`;
+      const existing = prev.find((item) => item.id === newId);
+      if (existing) {
+        return prev
+          .filter((item) => item.id !== cartItemId)
+          .map((item) =>
+            item.id === newId ? { ...item, quantity: item.quantity + target.quantity } : item
+          );
+      }
+      return prev.map((item) =>
+        item.id === cartItemId ? { ...item, id: newId, isEggless } : item
+      );
+    });
+    showToast(isEggless ? "Switched to Veg (Eggless)" : "Switched to Non-Veg (With Egg)");
+  };
+
   const clearCart = () => {
     setCart([]);
     setCouponCode("");
@@ -320,6 +344,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        setEggPreference,
         clearCart,
         toggleWishlist,
         isInWishlist,
