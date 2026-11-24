@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   MapPin,
   Calendar,
@@ -12,8 +11,6 @@ import {
   Wallet,
   Smartphone,
   Lock,
-  Plus,
-  Edit2,
   Check,
   CheckCircle2,
   Wheat,
@@ -22,23 +19,17 @@ import {
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
-import { useCart, Order } from "@/context/CartContext";
+import { useCart } from "@/context/CartContext";
+import { useCatalog } from "@/context/CatalogContext";
+import { placeOrder, type PlacedOrder } from "@/app/actions/shop";
+import { authClient } from "@/lib/auth-client";
+import { formatDate, isoDay } from "@/lib/format";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 import { hasEggChoice } from "@/data/products";
 import { EggPreferenceToggle } from "@/components/cart/EggPreferenceToggle";
-import {
-  GPayBadge,
-  PhonePeBadge,
-  PaytmBadge,
-  VisaBadge,
-  MastercardBadge,
-  RuPayBadge,
-  AmazonPayBadge,
-  MobiKwikBadge,
-} from "@/components/ui/BrandIcons";
+import { VisaBadge, MastercardBadge } from "@/components/ui/BrandIcons";
 
 export default function CheckoutPage() {
-  const router = useRouter();
   const {
     cart,
     cartSubtotal,
@@ -46,63 +37,72 @@ export default function CheckoutPage() {
     discount,
     totalAmount,
     cartCount,
-    placeOrder,
     setEggPreference,
+    clearCart,
+    couponCode,
     isHydrated,
   } = useCart();
 
-  // Address selection
-  const [selectedAddress, setSelectedAddress] = useState<"home" | "office">("home");
+  const { settings } = useCatalog();
+  const { data: session } = authClient.useSession();
 
-  // Delivery Date & Slot
-  const [deliveryDate, setDeliveryDate] = useState("Today, Oct 31");
-  const [deliverySlot, setDeliverySlot] = useState("10:00 AM - 12:00 PM");
+  // Contact & address
+  const [contact, setContact] = useState({ name: "", email: "", phone: "", address: "", notes: "" });
+  const [prefilled, setPrefilled] = useState(false);
+  if (session?.user && !prefilled) {
+    setPrefilled(true);
+    setContact((c) => ({
+      ...c,
+      name: c.name || session.user.name,
+      email: c.email || session.user.email,
+      phone: c.phone || (session.user.phone ?? ""),
+    }));
+  }
+  const field = (key: keyof typeof contact) => ({
+    value: contact[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setContact((c) => ({ ...c, [key]: e.target.value })),
+  });
+
+  // Delivery Date & Slot – the next five days in the bakery's timezone
+  const timeSlots = settings.delivery.slots;
+  // Empty means "today" (the first day shown by <DeliveryDays>)
+  const [deliveryDate, setDeliveryDate] = useState("");
+  const [deliverySlot, setDeliverySlot] = useState(timeSlots[0] ?? "");
 
   // Payment method
-  const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking" | "wallet">(
-    "upi"
-  );
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "eft" | "online">("cod");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
 
   // Success modal state
-  const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
 
-  const dates = [
-    { label: "Today", date: "Oct 31" },
-    { label: "Tomorrow", date: "Nov 01" },
-    { label: "Sun", date: "Nov 02" },
-    { label: "Mon", date: "Nov 03" },
-    { label: "Tue", date: "Nov 04" },
-  ];
-
-  const timeSlots = [
-    "10:00 AM - 12:00 PM",
-    "02:00 PM - 04:00 PM",
-    "04:00 PM - 06:00 PM",
-  ];
-
-  const handlePlaceOrder = () => {
-    const addressStr =
-      selectedAddress === "home"
-        ? "35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli, Bengaluru - 560037"
-        : "2nd Floor, Prestige Tech Park, Inner Ring Road, Bengaluru - 560103";
-
-    const paymentStr =
-      paymentMethod === "upi"
-        ? "UPI (Google Pay, PhonePe, Paytm)"
-        : paymentMethod === "card"
-        ? "Credit / Debit Card (Visa / Mastercard)"
-        : paymentMethod === "netbanking"
-        ? "Net Banking"
-        : "Mobile Wallet";
-
-    const order = placeOrder({
-      address: addressStr,
-      deliveryDate,
+  const handlePlaceOrder = async () => {
+    setFormError("");
+    setSubmitting(true);
+    const res = await placeOrder({
+      items: cart.map((item) => ({
+        productId: item.product.id,
+        size: item.weight,
+        isEggless: item.isEggless,
+        quantity: item.quantity,
+      })),
+      customer: contact,
+      notes: contact.notes,
+      deliveryDate: deliveryDate || isoDay(),
       deliverySlot,
-      paymentMethod: paymentStr,
+      paymentMethod,
+      couponCode: couponCode || undefined,
     });
-
-    setPlacedOrder(order);
+    setSubmitting(false);
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+    clearCart(true);
+    setPlacedOrder(res.order);
   };
 
   // Wait for the saved cart to load before deciding the cart is empty.
@@ -243,80 +243,59 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: ADDRESS, SLOTS & PAYMENT */}
           <div className="lg:col-span-8 space-y-8">
-            {/* 1. DELIVERY ADDRESS */}
+            {/* 1. CONTACT & DELIVERY ADDRESS */}
             <div className="bg-white rounded-3xl p-6 border border-[#F0E5D8] shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#F0E5D8]">
                 <div className="flex items-center gap-2 font-serif text-lg font-bold text-[#2B170B]">
                   <MapPin className="w-5 h-5 text-[#D97706]" />
-                  <span>Delivery Address</span>
+                  <span>Contact &amp; Delivery Address</span>
                 </div>
-                <button className="flex items-center gap-1.5 text-xs font-bold text-[#8B1E2D] hover:underline">
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add New Address</span>
-                </button>
+                {!session && (
+                  <Link href="/login" className="text-xs font-bold text-[#8B1E2D] hover:underline">
+                    Sign in for faster checkout
+                  </Link>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Home Address */}
-                <div
-                  onClick={() => setSelectedAddress("home")}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    selectedAddress === "home"
-                      ? "border-[#D97706] bg-[#FFF8EE] shadow-sm"
-                      : "border-[#F0E5D8] hover:border-[#EADBCE] bg-white"
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2 font-bold text-xs text-[#2B170B]">
-                      <input
-                        type="radio"
-                        name="addressRadio"
-                        checked={selectedAddress === "home"}
-                        onChange={() => setSelectedAddress("home")}
-                        className="accent-[#D97706]"
-                      />
-                      <span>Home</span>
-                    </div>
-                    <button className="text-[11px] font-semibold text-[#8C7A6B] hover:text-[#8B1E2D] flex items-center gap-1">
-                      <Edit2 className="w-3 h-3" />
-                      <span>Edit</span>
-                    </button>
-                  </div>
-                  <p className="text-xs text-[#5C4535] mt-2 leading-relaxed">
-                    35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli,
-                    Bengaluru – 560037
-                  </p>
-                </div>
-
-                {/* Office Address */}
-                <div
-                  onClick={() => setSelectedAddress("office")}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    selectedAddress === "office"
-                      ? "border-[#D97706] bg-[#FFF8EE] shadow-sm"
-                      : "border-[#F0E5D8] hover:border-[#EADBCE] bg-white"
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2 font-bold text-xs text-[#2B170B]">
-                      <input
-                        type="radio"
-                        name="addressRadio"
-                        checked={selectedAddress === "office"}
-                        onChange={() => setSelectedAddress("office")}
-                        className="accent-[#D97706]"
-                      />
-                      <span>Office</span>
-                    </div>
-                    <button className="text-[11px] font-semibold text-[#8C7A6B] hover:text-[#8B1E2D] flex items-center gap-1">
-                      <Edit2 className="w-3 h-3" />
-                      <span>Edit</span>
-                    </button>
-                  </div>
-                  <p className="text-xs text-[#5C4535] mt-2 leading-relaxed">
-                    2nd Floor, Prestige Tech Park, Inner Ring Road, Bengaluru – 560103
-                  </p>
-                </div>
+                {([
+                  ["name", "Full name", "text", "name"],
+                  ["phone", "Phone number", "tel", "tel"],
+                  ["email", "Email address", "email", "email"],
+                ] as const).map(([key, label, type, autoComplete]) => (
+                  <label key={key} className={`space-y-1.5 ${key === "email" ? "md:col-span-2" : ""}`}>
+                    <span className="text-xs font-bold text-[#2B170B] block">{label}</span>
+                    <input
+                      type={type}
+                      autoComplete={autoComplete}
+                      required
+                      {...field(key)}
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#FAF5EE] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#D97706] focus:bg-white"
+                    />
+                  </label>
+                ))}
+                <label className="space-y-1.5 md:col-span-2">
+                  <span className="text-xs font-bold text-[#2B170B] block">Delivery address</span>
+                  <textarea
+                    rows={2}
+                    required
+                    autoComplete="street-address"
+                    placeholder="Street, suburb, city and postal code"
+                    {...field("address")}
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#FAF5EE] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#D97706] focus:bg-white"
+                  />
+                </label>
+                <label className="space-y-1.5 md:col-span-2">
+                  <span className="text-xs font-bold text-[#2B170B] block">
+                    Order notes <span className="font-normal text-[#8C7A6B]">(optional)</span>
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="Gate code, message for the cake card, allergies…"
+                    {...field("notes")}
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#FAF5EE] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#D97706] focus:bg-white"
+                  />
+                </label>
               </div>
             </div>
 
@@ -333,24 +312,7 @@ export default function CheckoutPage() {
                   Select Delivery Day
                 </label>
                 <div className="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
-                  {dates.map((d, i) => {
-                    const fullDate = `${d.label}, ${d.date}`;
-                    const isSelected = deliveryDate === fullDate;
-                    return (
-                      <button
-                        key={i}
-                        onClick={() => setDeliveryDate(fullDate)}
-                        className={`px-4 py-2.5 rounded-2xl border text-center min-w-[5rem] transition-all ${
-                          isSelected
-                            ? "bg-[#3A1407] text-white border-[#3A1407] shadow-sm scale-102"
-                            : "bg-[#FAF5EE] text-[#4A2D1B] border-[#EADBCE] hover:bg-white"
-                        }`}
-                      >
-                        <span className="block text-[11px] font-bold">{d.label}</span>
-                        <span className="block text-[10px] opacity-80">{d.date}</span>
-                      </button>
-                    );
-                  })}
+                  <DeliveryDays value={deliveryDate} onChange={setDeliveryDate} />
                 </div>
               </div>
 
@@ -366,6 +328,7 @@ export default function CheckoutPage() {
                     return (
                       <button
                         key={slot}
+                        type="button"
                         onClick={() => setDeliverySlot(slot)}
                         className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
                           isSelected
@@ -389,122 +352,41 @@ export default function CheckoutPage() {
               </div>
 
               <div className="space-y-3">
-                {/* UPI */}
-                <label
-                  onClick={() => setPaymentMethod("upi")}
-                  className={`flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    paymentMethod === "upi"
-                      ? "border-[#D97706] bg-[#FFF8EE]"
-                      : "border-[#F0E5D8] hover:border-[#EADBCE] bg-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="paymentRadio"
-                      checked={paymentMethod === "upi"}
-                      onChange={() => setPaymentMethod("upi")}
-                      className="accent-[#D97706]"
-                    />
-                    <Smartphone className="w-5 h-5 text-[#C2410C]" />
-                    <div>
-                      <h4 className="font-bold text-xs text-[#2B170B]">Instant UPI</h4>
-                      <p className="text-[11px] text-[#8C7A6B]">
-                        Google Pay, PhonePe, Paytm and any UPI app
-                      </p>
+                {([
+                  { id: "cod", title: "Cash on Delivery", desc: "Pay in cash or by card when your order arrives", Icon: Wallet },
+                  { id: "eft", title: "EFT / Bank Transfer", desc: "We'll send our banking details with your order confirmation", Icon: Building },
+                  { id: "online", title: "Card Payment", desc: "We'll send you a secure payment link to complete payment", Icon: Smartphone },
+                ] as const).map(({ id, title, desc, Icon }) => (
+                  <label
+                    key={id}
+                    className={`flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                      paymentMethod === id
+                        ? "border-[#D97706] bg-[#FFF8EE]"
+                        : "border-[#F0E5D8] hover:border-[#EADBCE] bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="paymentRadio"
+                        checked={paymentMethod === id}
+                        onChange={() => setPaymentMethod(id)}
+                        className="accent-[#D97706]"
+                      />
+                      <Icon className="w-5 h-5 text-[#C2410C]" />
+                      <div>
+                        <h4 className="font-bold text-xs text-[#2B170B]">{title}</h4>
+                        <p className="text-[11px] text-[#8C7A6B]">{desc}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <GPayBadge />
-                    <PhonePeBadge />
-                    <PaytmBadge />
-                  </div>
-                </label>
-
-                {/* Cards */}
-                <label
-                  onClick={() => setPaymentMethod("card")}
-                  className={`flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    paymentMethod === "card"
-                      ? "border-[#D97706] bg-[#FFF8EE]"
-                      : "border-[#F0E5D8] hover:border-[#EADBCE] bg-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="paymentRadio"
-                      checked={paymentMethod === "card"}
-                      onChange={() => setPaymentMethod("card")}
-                      className="accent-[#D97706]"
-                    />
-                    <CreditCard className="w-5 h-5 text-[#C2410C]" />
-                    <div>
-                      <h4 className="font-bold text-xs text-[#2B170B]">Credit / Debit Card</h4>
-                      <p className="text-[11px] text-[#8C7A6B]">Visa, Mastercard, RuPay, Amex</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2.5 bg-white px-2.5 py-1 rounded border border-[#EADBCE]">
-                    <VisaBadge />
-                    <MastercardBadge />
-                    <RuPayBadge />
-                  </div>
-                </label>
-
-                {/* Net Banking */}
-                <label
-                  onClick={() => setPaymentMethod("netbanking")}
-                  className={`flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    paymentMethod === "netbanking"
-                      ? "border-[#D97706] bg-[#FFF8EE]"
-                      : "border-[#F0E5D8] hover:border-[#EADBCE] bg-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="paymentRadio"
-                      checked={paymentMethod === "netbanking"}
-                      onChange={() => setPaymentMethod("netbanking")}
-                      className="accent-[#D97706]"
-                    />
-                    <Building className="w-5 h-5 text-[#C2410C]" />
-                    <div>
-                      <h4 className="font-bold text-xs text-[#2B170B]">Net Banking</h4>
-                      <p className="text-[11px] text-[#8C7A6B]">All major banks supported</p>
-                    </div>
-                  </div>
-                </label>
-
-                {/* Wallets */}
-                <label
-                  onClick={() => setPaymentMethod("wallet")}
-                  className={`flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    paymentMethod === "wallet"
-                      ? "border-[#D97706] bg-[#FFF8EE]"
-                      : "border-[#F0E5D8] hover:border-[#EADBCE] bg-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="paymentRadio"
-                      checked={paymentMethod === "wallet"}
-                      onChange={() => setPaymentMethod("wallet")}
-                      className="accent-[#D97706]"
-                    />
-                    <Wallet className="w-5 h-5 text-[#C2410C]" />
-                    <div>
-                      <h4 className="font-bold text-xs text-[#2B170B]">Wallets</h4>
-                      <p className="text-[11px] text-[#8C7A6B]">Amazon Pay, Mobikwik &amp; more</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 bg-white px-2.5 py-1 rounded border border-[#EADBCE]">
-                    <AmazonPayBadge />
-                    <span>&bull;</span>
-                    <MobiKwikBadge />
-                  </div>
-                </label>
+                    {id === "online" && (
+                      <div className="hidden sm:flex items-center gap-2">
+                        <VisaBadge />
+                        <MastercardBadge />
+                      </div>
+                    )}
+                  </label>
+                ))}
               </div>
             </div>
           </div>
@@ -594,18 +476,23 @@ export default function CheckoutPage() {
             {/* Submit Button */}
             <button
               onClick={handlePlaceOrder}
-              disabled={cart.length === 0}
+              disabled={cart.length === 0 || submitting}
               className="w-full bg-[#3A1407] hover:bg-[#250D04] disabled:opacity-50 text-white font-bold text-sm py-4 px-6 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg active:scale-98"
             >
               <Lock className="w-4 h-4 text-[#FBBF24]" />
-              <span>Place Order &amp; Pay R{totalAmount} &rarr;</span>
+              <span>{submitting ? "Placing your order…" : <>Place Order &middot; R{totalAmount} &rarr;</>}</span>
             </button>
 
             {/* Security Promise */}
             <div className="flex items-center justify-center gap-2 text-[10px] text-[#8C7A6B] pt-2">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>100% Secure Payments &bull; SSL Encrypted</span>
+              <span>Secure checkout &bull; SSL Encrypted</span>
             </div>
+            {formError && (
+              <p role="alert" className="text-xs font-semibold text-[#8B1E2D] bg-[#FBEDEE] border border-[#E8B9BF] rounded-xl px-3 py-2">
+                {formError}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -647,10 +534,10 @@ export default function CheckoutPage() {
                 Order ID
               </span>
               <span className="font-serif text-2xl font-bold text-[#8B1E2D]">
-                {placedOrder.id}
+                {placedOrder.code}
               </span>
               <span className="text-[11px] text-[#5C4535] block mt-1">
-                Estimated Delivery: {placedOrder.deliveryDate} ({placedOrder.deliverySlot})
+                Estimated Delivery: {formatDate(placedOrder.deliveryDate)} ({placedOrder.deliverySlot})
               </span>
             </div>
 
@@ -666,7 +553,7 @@ export default function CheckoutPage() {
               </Link>
 
               <Link
-                href="/account"
+                href={`/track-order?code=${encodeURIComponent(placedOrder.code)}`}
                 onClick={() => setPlacedOrder(null)}
                 className="w-full sm:w-auto bg-white hover:bg-[#FAF5EE] text-[#4A2D1B] border border-[#EADBCE] text-xs font-bold py-3 px-6 rounded-full flex items-center justify-center gap-2 transition-colors"
               >
@@ -684,3 +571,42 @@ export default function CheckoutPage() {
   );
 }
 
+
+// The next five delivery days. Rendered only in the browser (after the cart
+// has loaded) so "today" is always the visitor's real today.
+function DeliveryDays({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [dates] = useState(() =>
+    Array.from({ length: 5 }, (_, i) => {
+      const d = new Date(Date.now() + i * 86_400_000);
+      return {
+        value: isoDay(d),
+        label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-ZA", { weekday: "short" }),
+        date: d.toLocaleDateString("en-ZA", { day: "2-digit", month: "short" }),
+      };
+    })
+  );
+  const selected = value || dates[0].value;
+  return (
+    <>
+      {dates.map((d) => {
+        const isSelected = selected === d.value;
+        return (
+          <button
+            key={d.value}
+            type="button"
+            onClick={() => onChange(d.value)}
+            aria-pressed={isSelected}
+            className={`px-4 py-2.5 rounded-2xl border text-center min-w-[5rem] transition-all ${
+              isSelected
+                ? "bg-[#3A1407] text-white border-[#3A1407] shadow-sm scale-102"
+                : "bg-[#FAF5EE] text-[#4A2D1B] border-[#EADBCE] hover:bg-white"
+            }`}
+          >
+            <span className="block text-[11px] font-bold">{d.label}</span>
+            <span className="block text-[10px] opacity-80">{d.date}</span>
+          </button>
+        );
+      })}
+    </>
+  );
+}

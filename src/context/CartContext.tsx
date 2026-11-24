@@ -1,7 +1,10 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Product, PRODUCTS } from "@/data/products";
+import { Product, unitPrice } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { validateCoupon, type CouponInfo } from "@/app/actions/shop";
+import { couponDiscount } from "@/lib/format";
 
 export interface CartItem {
   id: string; // unique item id composed of product.id + weight + eggPreference
@@ -11,21 +14,6 @@ export interface CartItem {
   isEggless: boolean;
 }
 
-export interface Order {
-  id: string;
-  date: string;
-  items: CartItem[];
-  subtotal: number;
-  deliveryCharge: number;
-  discount: number;
-  total: number;
-  status: "Delivered" | "Out for Delivery" | "Preparing" | "Order Received";
-  address: string;
-  deliveryDate: string;
-  deliverySlot: string;
-  paymentMethod: string;
-}
-
 interface CartContextType {
   cart: CartItem[];
   wishlist: string[]; // product IDs
@@ -33,7 +21,7 @@ interface CartContextType {
   removeFromCart: (cartItemId: string) => void;
   updateQuantity: (cartItemId: string, newQuantity: number) => void;
   setEggPreference: (cartItemId: string, isEggless: boolean) => void;
-  clearCart: () => void;
+  clearCart: (silent?: boolean) => void;
   toggleWishlist: (productId: string) => void;
   isInWishlist: (productId: string) => boolean;
   cartCount: number;
@@ -41,123 +29,42 @@ interface CartContextType {
   deliveryCharge: number;
   discount: number;
   couponCode: string;
-  applyCoupon: (code: string) => boolean;
+  applyCoupon: (code: string) => Promise<boolean>;
   removeCoupon: () => void;
   totalAmount: number;
-  // Orders
-  orders: Order[];
-  placeOrder: (details: {
-    address: string;
-    deliveryDate: string;
-    deliverySlot: string;
-    paymentMethod: string;
-  }) => Order;
-  // True once cart, wishlist and orders have been loaded from localStorage
+  // True once cart and wishlist have been loaded from localStorage
   isHydrated: boolean;
   // Toast
   toastMessage: string | null;
   showToast: (msg: string) => void;
 }
 
-const COUPONS: Record<string, { type: "percent" | "flat"; value: number }> = {
-  BAKERY15: { type: "percent", value: 15 },
-  BAKERY20: { type: "percent", value: 15 },
-  FLAT100: { type: "flat", value: 100 },
-  SWEET100: { type: "flat", value: 100 },
-};
-
-function getCouponDiscount(code: string, subtotal: number): number {
-  const coupon = COUPONS[code];
-  if (!coupon || subtotal <= 0) return 0;
-  if (coupon.type === "percent") return Math.round((subtotal * coupon.value) / 100);
-  return Math.min(coupon.value, subtotal);
-}
-
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { products, settings } = useCatalog();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const [couponCode, setCouponCode] = useState<string>("");
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [coupon, setCoupon] = useState<CouponInfo | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Initialize with initial sample data from the UI mockup
+  // Restore cart and wishlist saved in this browser.
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem("sandton_cart");
-      if (savedCart) {
-        setCart(JSON.parse(savedCart));
-      } else {
-        // Pre-populate with items from the Shopping Cart mockup:
-        // Chocolate Truffle Cake (1kg, Eggless), Strawberry Cake (1kg, Eggless), Blueberry Cheesecake (1kg, Eggless)
-        const p1 = PRODUCTS.find((p) => p.slug === "chocolate-truffle-cake")!;
-        const p2 = PRODUCTS.find((p) => p.slug === "strawberry-cream-cake")!;
-        const p4 = PRODUCTS.find((p) => p.slug === "blueberry-cheesecake")!;
-
-        const initialItems: CartItem[] = [
-          { id: `${p1.id}-1kg-eggless`, product: p1, quantity: 1, weight: "1kg", isEggless: true },
-          { id: `${p2.id}-1kg-eggless`, product: p2, quantity: 1, weight: "1kg", isEggless: true },
-          { id: `${p4.id}-1kg-eggless`, product: p4, quantity: 1, weight: "1kg", isEggless: true },
-        ];
-        setCart(initialItems);
-      }
-
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from localStorage
+      if (savedCart) setCart(JSON.parse(savedCart));
       const savedWishlist = localStorage.getItem("sandton_wishlist");
-      if (savedWishlist) {
-        setWishlist(JSON.parse(savedWishlist));
-      } else {
-        setWishlist(["sb-1", "sb-2", "sb-4", "sb-5"]);
-      }
-
-      const savedOrders = localStorage.getItem("sandton_orders");
-      if (savedOrders) {
-        setOrders(JSON.parse(savedOrders));
-      } else {
-        // Mock sample orders matching the Account Dashboard mockup
-        const p1 = PRODUCTS.find((p) => p.slug === "chocolate-truffle-cake")!;
-        const p2 = PRODUCTS.find((p) => p.slug === "strawberry-cream-cake")!;
-        setOrders([
-          {
-            id: "#SB784326",
-            date: "Oct 31, 2025, 10:24 AM",
-            items: [{ id: "order-1", product: p1, quantity: 3, weight: "1kg", isEggless: true }],
-            subtotal: 2596,
-            deliveryCharge: 0,
-            discount: 100,
-            total: 2596,
-            status: "Delivered",
-            address: "35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli, Bengaluru",
-            deliveryDate: "Oct 31, 2025",
-            deliverySlot: "10:00 AM - 12:00 PM",
-            paymentMethod: "UPI (Google Pay)",
-          },
-          {
-            id: "#SB782910",
-            date: "Oct 26, 2025, 09:17 AM",
-            items: [{ id: "order-2", product: p2, quantity: 1, weight: "1kg", isEggless: true }],
-            subtotal: 799,
-            deliveryCharge: 49,
-            discount: 0,
-            total: 848,
-            status: "Out for Delivery",
-            address: "2nd Floor, Prestige Tech Park, Inner Ring Road, Bengaluru",
-            deliveryDate: "Today",
-            deliverySlot: "02:00 PM - 04:00 PM",
-            paymentMethod: "Credit Card",
-          },
-        ]);
-      }
+      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
     } catch {
-      // Ignore during SSR
+      // Corrupt or unavailable storage – start empty
     }
     setIsHydrated(true);
   }, []);
 
-  // Save to localStorage. Wait until the saved data has been loaded so the
-  // initial empty state never overwrites it; after that, always save, even
-  // when the cart becomes empty, so removed items don't come back on reload.
+  // Save to localStorage once the saved data has been loaded, so the initial
+  // empty state never overwrites it.
   useEffect(() => {
     if (!isHydrated) return;
     try {
@@ -176,19 +83,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [wishlist, isHydrated]);
 
-  useEffect(() => {
-    if (!isHydrated) return;
-    try {
-      localStorage.setItem("sandton_orders", JSON.stringify(orders));
-    } catch {
-      // Storage unavailable
-    }
-  }, [orders, isHydrated]);
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  // Cart lines keep a snapshot of the product; prefer the live catalogue
+  // version so price or size changes made in the admin portal apply.
+  const live = (p: Product) => products.find((x) => x.id === p.id) ?? p;
 
   const addToCart = (
     product: Product,
@@ -247,10 +149,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     showToast(isEggless ? "Switched to Veg (Eggless)" : "Switched to Non-Veg (With Egg)");
   };
 
-  const clearCart = () => {
+  const clearCart = (silent = false) => {
     setCart([]);
-    setCouponCode("");
-    showToast("Cart cleared");
+    setCoupon(null);
+    if (!silent) showToast("Cart cleared");
   };
 
   const toggleWishlist = (productId: string) => {
@@ -266,75 +168,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
-  const cartSubtotal = cart.reduce((total, item) => {
-    // calculate base price with weight multiplier if applicable
-    let multiplier = 1;
-    if (item.weight === "1kg") multiplier = 1.35;
-    if (item.weight === "2kg") multiplier = 2.4;
-    return total + Math.round(item.product.price * multiplier) * item.quantity;
-  }, 0);
+  const cartSubtotal = cart.reduce(
+    (total, item) => total + unitPrice(live(item.product), item.weight) * item.quantity,
+    0
+  );
 
-  const deliveryCharge = cartSubtotal > 1500 || cartSubtotal === 0 ? 0 : 49;
+  const deliveryCharge =
+    cartSubtotal === 0 || cartSubtotal >= settings.delivery.freeAbove ? 0 : settings.delivery.charge;
 
-  // The discount is derived from the current subtotal on every render, so it
-  // stays correct when items or quantities change after the coupon is applied.
-  const discount = getCouponDiscount(couponCode, cartSubtotal);
+  // Derived from the current subtotal on every render so it stays correct when
+  // the cart changes. The server re-checks the coupon when the order is placed.
+  const couponValid = coupon && cartSubtotal >= coupon.minSubtotal;
+  const discount = couponValid ? couponDiscount(coupon, cartSubtotal) : 0;
 
-  const applyCoupon = (code: string) => {
-    const clean = code.trim().toUpperCase();
-    if (!(clean in COUPONS)) {
-      showToast("Invalid coupon code. Try BAKERY15 or FLAT100");
+  const applyCoupon = async (code: string) => {
+    const res = await validateCoupon(code, cartSubtotal);
+    if (!res.ok) {
+      showToast(res.error);
       return false;
     }
-    setCouponCode(clean);
-    const coupon = COUPONS[clean];
-    showToast(
-      coupon.type === "percent"
-        ? `Coupon ${clean} applied! You saved R${getCouponDiscount(clean, cartSubtotal)}`
-        : `Coupon applied! R${coupon.value} flat discount added.`
-    );
+    setCoupon(res.coupon);
+    showToast(`Coupon ${res.coupon.code} applied! You saved R${couponDiscount(res.coupon, cartSubtotal)}`);
     return true;
   };
 
   const removeCoupon = () => {
-    setCouponCode("");
+    setCoupon(null);
     showToast("Coupon removed");
   };
 
   const totalAmount = Math.max(0, cartSubtotal + deliveryCharge - discount);
-
-  const placeOrder = (details: {
-    address: string;
-    deliveryDate: string;
-    deliverySlot: string;
-    paymentMethod: string;
-  }): Order => {
-    const newOrderId = `#SB${Math.floor(100000 + Math.random() * 900000)}`;
-    const newOrder: Order = {
-      id: newOrderId,
-      date: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      items: [...cart],
-      subtotal: cartSubtotal,
-      deliveryCharge,
-      discount,
-      total: totalAmount,
-      status: "Preparing",
-      address: details.address,
-      deliveryDate: details.deliveryDate,
-      deliverySlot: details.deliverySlot,
-      paymentMethod: details.paymentMethod,
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    clearCart();
-    return newOrder;
-  };
 
   return (
     <CartContext.Provider
@@ -352,12 +215,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         cartSubtotal,
         deliveryCharge,
         discount,
-        couponCode,
+        couponCode: couponValid ? coupon.code : "",
         applyCoupon,
         removeCoupon,
         totalAmount,
-        orders,
-        placeOrder,
         isHydrated,
         toastMessage,
         showToast,
@@ -375,4 +236,3 @@ export function useCart() {
   }
   return context;
 }
-

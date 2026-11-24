@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { useCart } from "@/context/CartContext";
+import { authClient } from "@/lib/auth-client";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
       setErrorMessage("Passwords do not match!");
@@ -45,14 +46,28 @@ export default function RegisterPage() {
       return;
     }
 
+    if (password.length < 8) {
+      setErrorMessage("Password must be at least 8 characters.");
+      return;
+    }
+
     setLoading(true);
     setErrorMessage("");
 
-    setTimeout(() => {
-      setLoading(false);
-      showToast(`Welcome to Sandton Bakery, ${fullName || "friend"}!`);
-      router.push("/account");
-    }, 700);
+    const { error } = await authClient.signUp.email({
+      name: fullName.trim(),
+      email: email.trim(),
+      password,
+      phone: phone.trim() || undefined,
+    });
+    setLoading(false);
+    if (error) {
+      setErrorMessage(error.message || "We couldn't create your account. Please try again.");
+      return;
+    }
+    showToast(`Welcome to Sandton Bakery, ${fullName.split(" ")[0] || "friend"}!`);
+    router.push("/account");
+    router.refresh();
   };
 
   return (

@@ -18,7 +18,8 @@ import {
   Award,
   ArrowRight,
 } from "lucide-react";
-import { PRODUCTS, Product } from "@/data/products";
+import { Product, unitPrice } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { useCart } from "@/context/CartContext";
 
 export function ProductDetailView({ product }: { product: Product }) {
@@ -45,21 +46,13 @@ export function ProductDetailView({ product }: { product: Product }) {
   >("description");
 
   const isFavorite = isInWishlist(product.id);
+  const { products: catalogProducts } = useCatalog();
 
   // Dynamic price calculation based on weight
-  const getCalculatedPrice = () => {
-    let multiplier = 1;
-    if (selectedWeight === "1kg") multiplier = 1.35;
-    if (selectedWeight === "2kg") multiplier = 2.4;
-    return Math.round(product.price * multiplier);
-  };
-
-  const calculatedPrice = getCalculatedPrice();
+  const calculatedPrice = unitPrice(product, selectedWeight);
+  // Scale the "was" price by the same ratio as the chosen size
   const calculatedOriginalPrice = product.originalPrice
-    ? Math.round(
-        product.originalPrice *
-          (selectedWeight === "1kg" ? 1.35 : selectedWeight === "2kg" ? 2.4 : 1)
-      )
+    ? Math.round(product.originalPrice * (calculatedPrice / product.price))
     : null;
 
   const discountPercentage = calculatedOriginalPrice
@@ -85,7 +78,7 @@ export function ProductDetailView({ product }: { product: Product }) {
   };
 
   // Related products
-  const relatedProducts = PRODUCTS.filter(
+  const relatedProducts = catalogProducts.filter(
     (p) => p.category === product.category && p.id !== product.id
   ).slice(0, 6);
 

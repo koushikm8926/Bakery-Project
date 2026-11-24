@@ -1,19 +1,17 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import Lenis from "lenis";
-import { MotionConfig } from "motion/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 /**
- * Site-wide motion setup:
- *  - Lenis smooth scrolling for mouse wheels and trackpads, driven by GSAP's
- *    ticker so ScrollTrigger and Lenis always read the same scroll position.
- *    Touch scrolling stays native, and Lenis is skipped entirely when the
- *    visitor prefers reduced motion.
- *  - Motion (motion/react) honours the OS reduced-motion setting everywhere.
+ * Lenis smooth scrolling for mouse wheels and trackpads on the storefront,
+ * driven by GSAP's ticker so ScrollTrigger and Lenis always read the same
+ * scroll position. Touch scrolling stays native, and Lenis is skipped
+ * entirely when the visitor prefers reduced motion. Unmounts (and restores
+ * native scrolling) when leaving the shop, e.g. for the admin portal.
  */
-export function MotionProvider({ children }: { children: React.ReactNode }) {
+export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -38,5 +36,5 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return null;
 }

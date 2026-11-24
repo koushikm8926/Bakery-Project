@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
+import { ImageUploader } from "@/components/ui/ImageUploader";
+import { submitCustomCake } from "@/app/actions/shop";
+import { authClient } from "@/lib/auth-client";
 
 export default function CustomCakePage() {
   const { showToast } = useCart();
@@ -26,9 +29,24 @@ export default function CustomCakePage() {
   const [weight, setWeight] = useState("1.5 kg (10-12 Servings)");
   const [eggless, setEggless] = useState(true);
   const [customText, setCustomText] = useState("Happy Birthday!");
-  const [deliveryDate, setDeliveryDate] = useState("2025-11-05");
+  const [deliveryDate, setDeliveryDate] = useState("");
   const [notes, setNotes] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [referenceImages, setReferenceImages] = useState<string[]>([]);
+  const [contact, setContact] = useState({ name: "", email: "", phone: "" });
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const { data: session } = authClient.useSession();
+  const [prefilled, setPrefilled] = useState(false);
+  if (session?.user && !prefilled) {
+    setPrefilled(true);
+    setContact((c) => ({
+      name: c.name || session.user.name,
+      email: c.email || session.user.email,
+      phone: c.phone || (session.user.phone ?? ""),
+    }));
+  }
 
   // Dynamic estimate calculation
   const getEstimatedPrice = () => {
@@ -40,9 +58,31 @@ export default function CustomCakePage() {
     return base;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError("");
+    setSending(true);
+    const res = await submitCustomCake({
+      ...contact,
+      occasion,
+      shape,
+      tiers,
+      flavour: flavor,
+      size: weight,
+      isEggless: eggless,
+      message: customText,
+      notes,
+      deliveryDate,
+      estimate: getEstimatedPrice(),
+      referenceImages,
+    });
+    setSending(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setSubmitted(res.code);
+    setReferenceImages([]);
     showToast("Custom cake inquiry received! Our chef will call you shortly.");
   };
 
@@ -109,13 +149,14 @@ export default function CustomCakePage() {
                 <h3 className="font-serif text-2xl font-bold text-[#2B170B]">
                   Cake Inquiry Received!
                 </h3>
+                <p className="text-xs font-bold text-[#8B1E2D]">Reference: {submitted}</p>
                 <p className="text-xs text-[#5C4535] max-w-md mx-auto leading-relaxed">
                   Our master decorator will review your design, call you at your registered phone number,
                   and share an exact digital draft before baking.
                 </p>
                 <div className="pt-2">
                   <button
-                    onClick={() => setSubmitted(false)}
+                    onClick={() => setSubmitted(null)}
                     className="bg-[#3A1407] text-white text-xs font-bold px-6 py-2.5 rounded-full"
                   >
                     Build Another Custom Cake
@@ -243,11 +284,67 @@ export default function CustomCakePage() {
                   ></textarea>
                 </div>
 
+                {/* Delivery date */}
+                <div className="space-y-1.5">
+                  <label htmlFor="cc-date" className="text-xs font-bold text-[#2B170B] block">
+                    Preferred Delivery Date
+                  </label>
+                  <input
+                    id="cc-date"
+                    type="date"
+                    value={deliveryDate}
+                    onChange={(e) => setDeliveryDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF5EE] border border-[#EADBCE] text-[#2B170B]"
+                  />
+                </div>
+
+                {/* Reference images */}
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold text-[#2B170B] block">
+                    Reference Photos <span className="font-normal text-[#8C7A6B]">(up to 5, optional)</span>
+                  </span>
+                  <ImageUploader
+                    folder="custom-cakes"
+                    value={referenceImages}
+                    onChange={setReferenceImages}
+                    max={5}
+                    label="Upload"
+                  />
+                </div>
+
+                {/* Contact details */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[#F5EDE3]">
+                  {([
+                    ["name", "Your Name *", "text", "name"],
+                    ["phone", "Phone *", "tel", "tel"],
+                    ["email", "Email *", "email", "email"],
+                  ] as const).map(([key, label, type, autoComplete]) => (
+                    <label key={key} className="space-y-1.5">
+                      <span className="text-xs font-bold text-[#2B170B] block">{label}</span>
+                      <input
+                        type={type}
+                        required
+                        autoComplete={autoComplete}
+                        value={contact[key]}
+                        onChange={(e) => setContact((c) => ({ ...c, [key]: e.target.value }))}
+                        className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF5EE] border border-[#EADBCE] text-[#2B170B]"
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                {error && (
+                  <p role="alert" className="text-xs font-semibold text-[#8B1E2D] bg-[#FBEDEE] border border-[#E8B9BF] rounded-xl px-3 py-2">
+                    {error}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full bg-[#8B1E2D] hover:bg-[#6E1422] text-white font-bold text-xs sm:text-sm py-3.5 rounded-xl shadow-md transition-all active:scale-98 flex items-center justify-center gap-2"
+                  disabled={sending}
+                  className="w-full disabled:opacity-60 bg-[#8B1E2D] hover:bg-[#6E1422] text-white font-bold text-xs sm:text-sm py-3.5 rounded-xl shadow-md transition-all active:scale-98 flex items-center justify-center gap-2"
                 >
-                  <span>Submit Custom Cake Request</span>
+                  <span>{sending ? "Sending…" : "Submit Custom Cake Request"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>

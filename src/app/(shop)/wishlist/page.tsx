@@ -11,13 +11,14 @@ import {
   Star,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { PRODUCTS } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 
 export default function WishlistPage() {
   const { wishlist, toggleWishlist, addToCart, showToast } = useCart();
 
-  const savedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const { products } = useCatalog();
+  const savedProducts = products.filter((p) => wishlist.includes(p.id));
 
   const handleAddAllToCart = () => {
     savedProducts.forEach((p) => {

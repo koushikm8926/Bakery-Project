@@ -15,7 +15,8 @@ import {
   Info,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { PRODUCTS, hasEggChoice } from "@/data/products";
+import { hasEggChoice, unitPrice } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { EggPreferenceToggle } from "@/components/cart/EggPreferenceToggle";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 
@@ -48,7 +49,8 @@ export default function CartPage() {
     }
   };
 
-  const recommendations = PRODUCTS.filter((p) => !cart.some((c) => c.product.id === p.id)).slice(0, 4);
+  const { products } = useCatalog();
+  const recommendations = products.filter((p) => !cart.some((c) => c.product.id === p.id)).slice(0, 4);
 
   return (
     <div className="space-y-12 pb-16">
@@ -104,7 +106,7 @@ export default function CartPage() {
                 </div>
 
                 <button
-                  onClick={clearCart}
+                  onClick={() => clearCart()}
                   className="flex items-center gap-1.5 text-xs font-semibold text-[#8C7A6B] hover:text-[#8B1E2D] transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -115,10 +117,10 @@ export default function CartPage() {
               {/* Items List */}
               <div className="divide-y divide-[#F5EDE3]">
                 {cart.map((item) => {
-                  let multiplier = 1;
-                  if (item.weight === "1kg") multiplier = 1.35;
-                  if (item.weight === "2kg") multiplier = 2.4;
-                  const itemUnitPrice = Math.round(item.product.price * multiplier);
+                  const itemUnitPrice = unitPrice(
+                    products.find((p) => p.id === item.product.id) ?? item.product,
+                    item.weight
+                  );
                   const itemTotalPrice = itemUnitPrice * item.quantity;
 
                   return (

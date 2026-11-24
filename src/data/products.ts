@@ -1,8 +1,23 @@
+// Product shape used across the storefront. Live data comes from the database
+// (src/lib/catalog.ts); the PRODUCTS array below is only the seed data used by
+// `npm run db:setup`.
+export interface ProductSize {
+  label: string;
+  price: number;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  image?: string;
+  count?: number;
+}
+
 export interface Product {
   id: string;
   name: string;
   slug: string;
-  category: 'cakes' | 'pastries' | 'cookies' | 'breads' | 'muffins' | 'bakery-items' | 'beverages';
+  category: string;
   price: number;
   originalPrice?: number;
   rating: number;
@@ -12,7 +27,10 @@ export interface Product {
   description: string;
   shortDescription: string;
   weightOptions?: string[];
+  sizes?: ProductSize[];
+  flavours?: string[];
   isEggless: boolean;
+  eggOption?: boolean; // customer may choose Veg (eggless) or Non-Veg (with egg)
   isBestseller?: boolean;
   isNewArrival?: boolean;
   inStock: boolean;
@@ -22,12 +40,16 @@ export interface Product {
   deliveryInfo?: string;
 }
 
-// Categories that can be baked either Veg (eggless) or Non-Veg (with egg),
-// so the shopper is asked to pick before paying.
-export const EGG_CHOICE_CATEGORIES: Product['category'][] = ['cakes'];
-
+// Whether the shopper picks Veg (eggless) or Non-Veg (with egg) for this item.
+// Set per product in the admin portal; cakes default to yes.
 export function hasEggChoice(product: Product): boolean {
-  return EGG_CHOICE_CATEGORIES.includes(product.category);
+  return product.eggOption ?? product.category === 'cakes';
+}
+
+// Price for one unit of a product in the chosen size.
+export function unitPrice(product: Product, size?: string): number {
+  const match = product.sizes?.find((s) => s.label === size);
+  return match ? match.price : product.price;
 }
 
 export const CATEGORIES = [

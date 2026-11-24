@@ -16,26 +16,40 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { useCart } from "@/context/CartContext";
+import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
   const { showToast } = useCart();
 
-  const [identifier, setIdentifier] = useState("saikumar@gmail.com");
-  const [password, setPassword] = useState("••••••••");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      showToast("Welcome back, Sai Kumar!");
-      router.push("/account");
-    }, 600);
+    setErrorMessage("");
+    const { data, error } = await authClient.signIn.email({
+      email: identifier.trim(),
+      password,
+      rememberMe,
+    });
+    setLoading(false);
+    if (error) {
+      setErrorMessage(
+        error.status === 429
+          ? "Too many attempts. Please wait a minute and try again."
+          : "Incorrect email or password."
+      );
+      return;
+    }
+    showToast(`Welcome back, ${data?.user.name.split(" ")[0] ?? "friend"}!`);
+    router.push("/account");
+    router.refresh();
   };
 
   return (
@@ -126,17 +140,24 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {errorMessage && (
+                <div role="alert" className="flex items-center gap-2 text-xs font-semibold text-[#8B1E2D] bg-[#FBEDEE] border border-[#E8B9BF] rounded-xl px-3 py-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
               {/* Email / Phone Field */}
               <div className="space-y-1">
                 <label className="text-xs font-bold text-[#2B170B] block">
-                  Email or Mobile Number
+                  Email Address
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-[#9E8B7C] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="text"
+                    type="email"
+                    autoComplete="email"
                     required
-                    placeholder="Enter email or mobile number"
+                    placeholder="you@example.com"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 text-xs sm:text-sm rounded-xl bg-[#FFFDF9] border border-[#EADBCE] text-[#2B170B] placeholder-[#9E8B7C] focus:outline-none focus:border-[#C2410C]"
@@ -153,6 +174,7 @@ export default function LoginPage() {
                   <Lock className="w-4 h-4 text-[#9E8B7C] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     required
                     placeholder="Enter password"
                     value={password}

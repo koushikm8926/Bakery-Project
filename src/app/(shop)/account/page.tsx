@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   User,
   Package,
-  MapPin,
   CreditCard,
   Heart,
-  Bell,
   LogOut,
   Edit2,
   CheckCircle2,
@@ -16,18 +15,68 @@ import {
   ArrowRight,
   Clock,
   Wheat,
-  ShoppingBag,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { PRODUCTS } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { authClient } from "@/lib/auth-client";
+import { getMyOrders, type OrderSummary } from "@/app/actions/shop";
+import { formatDate, formatRand, humanize } from "@/lib/format";
 
 export default function AccountPage() {
-  const { orders, wishlist, toggleWishlist, addToCart } = useCart();
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "orders" | "addresses" | "payments" | "wishlist" | "profile"
-  >("overview");
+  const router = useRouter();
+  const { wishlist, toggleWishlist, addToCart } = useCart();
+  const { products } = useCatalog();
+  const { data: session, isPending } = authClient.useSession();
+  const [orders, setOrders] = useState<OrderSummary[]>([]);
+  const [activeTab, setActiveTab] = useState<"overview" | "orders" | "wishlist" | "profile">("overview");
 
-  const wishlistProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) return;
+    getMyOrders().then(setOrders);
+  }, [userId]);
+
+  const wishlistProducts = products.filter((p) => wishlist.includes(p.id));
+  const user = session?.user;
+  const initials = (user?.name ?? "")
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const signOut = async () => {
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  };
+
+  if (isPending) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full border-4 border-[#EADBCE] border-t-[#D97706] animate-spin" role="status" aria-label="Loading account" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
+        <div className="max-w-md w-full text-center bg-white rounded-3xl border border-[#F0E5D8] shadow-sm p-8 space-y-4">
+          <h1 className="font-serif text-2xl font-bold text-[#2B170B]">Sign in to your account</h1>
+          <p className="text-sm text-[#5C4535]">See your orders, track deliveries and manage your details.</p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <Link href="/login" className="w-full sm:w-auto bg-[#3A1407] hover:bg-[#250D04] text-white text-xs font-bold py-3 px-6 rounded-full">
+              Sign In
+            </Link>
+            <Link href="/register" className="w-full sm:w-auto bg-white hover:bg-[#FAF5EE] text-[#4A2D1B] border border-[#EADBCE] text-xs font-bold py-3 px-6 rounded-full">
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-10 pb-16">
@@ -77,13 +126,13 @@ export default function AccountPage() {
             <div className="flex items-center justify-between pb-6 border-b border-[#F0E5D8]">
               <div className="flex items-center gap-3.5">
                 <div className="w-14 h-14 rounded-2xl bg-[#3A1407] text-[#FBBF24] font-serif text-xl font-bold flex items-center justify-center shadow-md">
-                  SK
+                  {initials || <User className="w-6 h-6" />}
                 </div>
                 <div>
                   <h3 className="font-serif font-bold text-base text-[#2B170B]">
-                    Sai Kumar
+                    {user.name}
                   </h3>
-                  <p className="text-xs text-[#8C7A6B]">saikumar@gmail.com</p>
+                  <p className="text-xs text-[#8C7A6B]">{user.email}</p>
                 </div>
               </div>
               <button
@@ -100,8 +149,6 @@ export default function AccountPage() {
               {[
                 { id: "overview", label: "Account Overview", icon: User },
                 { id: "orders", label: "My Orders", icon: Package },
-                { id: "addresses", label: "Saved Addresses", icon: MapPin },
-                { id: "payments", label: "Payment Methods", icon: CreditCard },
                 { id: "wishlist", label: "Wishlist", icon: Heart },
                 { id: "profile", label: "Profile Details", icon: User },
               ].map((item) => {
@@ -123,13 +170,13 @@ export default function AccountPage() {
                 );
               })}
 
-              <Link
-                href="/login"
+              <button
+                onClick={signOut}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-red-700 hover:bg-red-50 transition-colors text-left font-bold pt-4"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Logout</span>
-              </Link>
+              </button>
             </nav>
           </aside>
 
@@ -140,7 +187,7 @@ export default function AccountPage() {
                 {/* Greeting */}
                 <div className="bg-[#FAF5EE] rounded-3xl p-6 border border-[#EADBCE]">
                   <h2 className="font-serif text-2xl font-bold text-[#2B170B]">
-                    Hello, Sai Kumar! 👋
+                    Hello, {user.name.split(" ")[0]}! 👋
                   </h2>
                   <p className="text-xs text-[#786558] mt-1">
                     Here&apos;s a quick overview of your freshly baked orders and saved treats.
@@ -154,7 +201,7 @@ export default function AccountPage() {
                       <Package className="w-5 h-5" />
                     </div>
                     <span className="text-2xl font-bold text-[#2B170B] block pt-2">
-                      {orders.length + 10}
+                      {orders.length}
                     </span>
                     <span className="text-[11px] text-[#8C7A6B]">Total Orders</span>
                   </div>
@@ -164,7 +211,7 @@ export default function AccountPage() {
                       <Truck className="w-5 h-5" />
                     </div>
                     <span className="text-2xl font-bold text-[#2B170B] block pt-2">
-                      {orders.filter((o) => o.status !== "Delivered").length || 1}
+                      {orders.filter((o) => !["delivered", "cancelled"].includes(o.status)).length}
                     </span>
                     <span className="text-[11px] text-[#8C7A6B]">Active Orders</span>
                   </div>
@@ -181,10 +228,12 @@ export default function AccountPage() {
 
                   <div className="bg-white rounded-2xl p-4 border border-[#F0E5D8] shadow-xs space-y-1">
                     <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                      <MapPin className="w-5 h-5" />
+                      <CreditCard className="w-5 h-5" />
                     </div>
-                    <span className="text-2xl font-bold text-[#2B170B] block pt-2">2</span>
-                    <span className="text-[11px] text-[#8C7A6B]">Saved Addresses</span>
+                    <span className="text-2xl font-bold text-[#2B170B] block pt-2">
+                      {formatRand(orders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0))}
+                    </span>
+                    <span className="text-[11px] text-[#8C7A6B]">Total Spent</span>
                   </div>
                 </div>
 
@@ -205,32 +254,37 @@ export default function AccountPage() {
                   </div>
 
                   <div className="space-y-4">
+                    {orders.length === 0 && (
+                      <p className="text-xs text-[#8C7A6B]">
+                        No orders yet. <Link href="/shop" className="font-semibold text-[#8B1E2D] hover:underline">Browse the shop</Link>
+                      </p>
+                    )}
                     {orders.slice(0, 3).map((order) => {
-                      const firstProduct = order.items[0]?.product;
+                      const firstItem = order.items[0];
                       return (
                         <div
-                          key={order.id}
+                          key={order.code}
                           className="p-4 rounded-2xl bg-[#FFFDF9] border border-[#F0E5D8] flex flex-col sm:flex-row items-center justify-between gap-4"
                         >
                           <div className="flex items-center gap-4 w-full sm:w-auto">
                             <img
-                              src={firstProduct?.image || "/images/products/hero-cake.jpg"}
+                              src={firstItem?.image || "/images/products/hero-cake.jpg"}
                               alt="Order Item"
                               className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#EADBCE]"
                             />
                             <div>
                               <div className="flex items-center gap-2">
                                 <span className="font-bold text-xs text-[#2B170B]">
-                                  Order ID: {order.id}
+                                  Order ID: {order.code}
                                 </span>
                               </div>
                               <p className="text-xs text-[#8C7A6B] mt-0.5">
                                 {order.items.length} {order.items.length === 1 ? "Item" : "Items"} &bull;{" "}
-                                <strong className="text-[#2B170B]">R{order.total}</strong>
+                                <strong className="text-[#2B170B]">{formatRand(order.total)}</strong>
                               </p>
                               <p className="text-[11px] text-[#9E8B7C] flex items-center gap-1 mt-0.5">
                                 <Clock className="w-3 h-3" />
-                                <span>Placed on {order.date}</span>
+                                <span>Placed on {formatDate(order.createdAt)}</span>
                               </p>
                             </div>
                           </div>
@@ -238,20 +292,23 @@ export default function AccountPage() {
                           <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
                             <span
                               className={`text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1.5 ${
-                                order.status === "Delivered"
+                                order.status === "delivered"
                                   ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                   : "bg-blue-50 text-blue-800 border border-blue-200"
                               }`}
                             >
-                              {order.status === "Delivered" ? (
+                              {order.status === "delivered" ? (
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                               ) : (
                                 <Truck className="w-3.5 h-3.5" />
                               )}
-                              <span>{order.status}</span>
+                              <span>{humanize(order.status)}</span>
                             </span>
 
-                            <button className="text-xs font-bold text-[#3A1407] hover:text-[#8B1E2D] border border-[#EADBCE] bg-white px-3 py-1.5 rounded-xl hover:bg-[#FAF5EE] transition-colors">
+                            <button
+                              onClick={() => setActiveTab("orders")}
+                              className="text-xs font-bold text-[#3A1407] hover:text-[#8B1E2D] border border-[#EADBCE] bg-white px-3 py-1.5 rounded-xl hover:bg-[#FAF5EE] transition-colors"
+                            >
                               View Details
                             </button>
                           </div>
@@ -262,39 +319,7 @@ export default function AccountPage() {
                 </div>
 
                 {/* Quick Action Navigation Tiles */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div
-                    onClick={() => setActiveTab("addresses")}
-                    className="p-4 rounded-2xl bg-white border border-[#F0E5D8] hover:border-[#D97706] cursor-pointer transition-all shadow-xs flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-[#FFF6E5] text-[#D97706] flex items-center justify-center">
-                        <MapPin className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-xs text-[#2B170B]">Saved Addresses</h4>
-                        <p className="text-[10px] text-[#8C7A6B]">Manage addresses</p>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[#8C7A6B]" />
-                  </div>
-
-                  <div
-                    onClick={() => setActiveTab("payments")}
-                    className="p-4 rounded-2xl bg-white border border-[#F0E5D8] hover:border-[#D97706] cursor-pointer transition-all shadow-xs flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-[#FFF6E5] text-[#D97706] flex items-center justify-center">
-                        <CreditCard className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-xs text-[#2B170B]">Payment Methods</h4>
-                        <p className="text-[10px] text-[#8C7A6B]">Saved cards &amp; UPI</p>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[#8C7A6B]" />
-                  </div>
-
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div
                     onClick={() => setActiveTab("wishlist")}
                     className="p-4 rounded-2xl bg-white border border-[#F0E5D8] hover:border-[#D97706] cursor-pointer transition-all shadow-xs flex items-center justify-between"
@@ -390,18 +415,22 @@ export default function AccountPage() {
                 <div className="space-y-4">
                   {orders.map((o) => (
                     <div
-                      key={o.id}
+                      key={o.code}
                       className="p-4 rounded-2xl border border-[#F0E5D8] bg-[#FFFDF9] space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-serif font-bold text-sm text-[#2B170B]">
-                          Order ID: {o.id}
+                          Order ID: {o.code}
                         </span>
-                        <span className="text-xs font-bold text-[#8B1E2D]">R{o.total}</span>
+                        <span className="text-xs font-bold text-[#8B1E2D]">{formatRand(o.total)}</span>
                       </div>
+                      <p className="text-xs text-[#5C4535]">
+                        {o.items.map((i) => `${i.quantity}× ${i.name} (${i.isEggless ? "Veg" : "Non-Veg"})`).join(", ")}
+                      </p>
                       <p className="text-xs text-[#5C4535]">Delivery To: {o.address}</p>
                       <p className="text-[11px] text-[#8C7A6B]">
-                        Slot: {o.deliveryDate} ({o.deliverySlot}) &bull; Payment: {o.paymentMethod}
+                        {formatDate(o.deliveryDate)} ({o.deliverySlot}) &bull; {humanize(o.status)} &bull; Payment{" "}
+                        {humanize(o.paymentStatus).toLowerCase()}
                       </p>
                     </div>
                   ))}
@@ -409,63 +438,23 @@ export default function AccountPage() {
               </div>
             )}
 
-            {/* ADDRESSES TAB */}
-            {activeTab === "addresses" && (
+            {/* PROFILE */}
+            {activeTab === "profile" && (
               <div className="bg-white rounded-3xl p-6 border border-[#F0E5D8] shadow-xs space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-[#F0E5D8]">
-                  <h3 className="font-serif text-lg font-bold text-[#2B170B]">
-                    Saved Delivery Addresses
-                  </h3>
-                  <button
-                    onClick={() => setActiveTab("overview")}
-                    className="text-xs font-semibold text-[#8B1E2D]"
-                  >
+                  <h3 className="font-serif text-lg font-bold text-[#2B170B]">Profile Details</h3>
+                  <button onClick={() => setActiveTab("overview")} className="text-xs font-semibold text-[#8B1E2D]">
                     Back to Overview
                   </button>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl border border-[#E58B23] bg-[#FFFBF5] space-y-2">
-                    <span className="text-xs font-bold text-[#2B170B] bg-[#FFF0E0] px-2 py-0.5 rounded">
-                      Home (Default)
-                    </span>
-                    <p className="text-xs text-[#5C4535] leading-relaxed">
-                      35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli,
-                      Bengaluru - 560037
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-2xl border border-[#F0E5D8] bg-white space-y-2">
-                    <span className="text-xs font-bold text-[#2B170B] bg-[#FAF5EE] px-2 py-0.5 rounded">
-                      Office
-                    </span>
-                    <p className="text-xs text-[#5C4535] leading-relaxed">
-                      2nd Floor, Prestige Tech Park, Inner Ring Road, Bengaluru - 560103
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* PAYMENTS & PROFILE FALLBACK */}
-            {(activeTab === "payments" || activeTab === "profile") && (
-              <div className="bg-white rounded-3xl p-6 border border-[#F0E5D8] shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#F0E5D8]">
-                  <h3 className="font-serif text-lg font-bold text-[#2B170B] capitalize">
-                    {activeTab}
-                  </h3>
-                  <button
-                    onClick={() => setActiveTab("overview")}
-                    className="text-xs font-semibold text-[#8B1E2D]"
-                  >
-                    Back to Overview
-                  </button>
-                </div>
-                <div className="p-4 bg-[#FAF5EE] rounded-2xl text-xs text-[#5C4535] space-y-2">
-                  <p>Sai Kumar &bull; saikumar@gmail.com &bull; +91 98450 50418</p>
-                  <p className="text-emerald-700 font-semibold">
-                    ✓ Verified Customer &bull; 100% Secure Account
-                  </p>
-                </div>
+                <dl className="p-4 bg-[#FAF5EE] rounded-2xl text-xs text-[#5C4535] grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+                  <dt className="font-bold text-[#2B170B]">Name</dt>
+                  <dd>{user.name}</dd>
+                  <dt className="font-bold text-[#2B170B]">Email</dt>
+                  <dd>{user.email}</dd>
+                  <dt className="font-bold text-[#2B170B]">Phone</dt>
+                  <dd>{user.phone || "—"}</dd>
+                </dl>
               </div>
             )}
           </div>

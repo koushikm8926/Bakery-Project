@@ -6,13 +6,14 @@ import { useRouter, usePathname } from "next/navigation";
 import { Search, User, Heart, ShoppingBag, Menu, X, ChevronDown } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { useCart } from "@/context/CartContext";
-import { PRODUCTS } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { cartCount, wishlist } = useCart();
 
+  const { products: PRODUCTS } = useCatalog();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

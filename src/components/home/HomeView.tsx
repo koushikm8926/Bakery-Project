@@ -19,13 +19,16 @@ import {
   Cookie,
   Wheat,
 } from "lucide-react";
-import { PRODUCTS, CATEGORIES } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import type { Banner } from "@/lib/catalog";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { AutoScrollingReviews } from "@/components/home/AutoScrollingReviews";
 import { useHomeMotion } from "@/components/home/useHomeMotion";
 import { Magnetic } from "@/components/motion/Magnetic";
 
-export default function HomePage() {
+export function HomeView({ banners }: { banners: Banner[] }) {
+  const { products: PRODUCTS, categories: CATEGORIES } = useCatalog();
+  const promo = banners[0];
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -355,7 +358,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. SPECIAL PROMO BANNER: BAKERY GIFT BOXES */}
+      {/* 6. SPECIAL PROMO BANNER (managed in Admin → Offers) */}
+      {promo && (
       <section className="max-w-7xl mx-auto px-4 md:px-8">
         <div data-reveal="stage" className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#240D04] via-[#351508] to-[#200B03] text-white p-6 sm:p-8 md:p-12 shadow-2xl border border-[#4E2413]">
           {/* Subtle golden ambient background glow */}
@@ -367,8 +371,8 @@ export default function HomePage() {
               <div className="relative w-full max-w-md aspect-[16/10] rounded-2xl overflow-hidden shadow-2xl transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]">
                 <img
                   data-parallax="7"
-                  src="/images/products/bakery-gift-box.jpg"
-                  alt="Sandton Bakery Curated Gift Box"
+                  src={promo.image}
+                  alt={promo.title}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -377,32 +381,35 @@ export default function HomePage() {
             {/* Content - matching UI mockup */}
             <div data-reveal="children" className="md:col-span-6 space-y-4 text-center md:text-left">
               <div>
-                <span className="text-[11px] font-bold tracking-[0.25em] uppercase text-[#F5B041]">
-                  Special Offer
-                </span>
+                {promo.eyebrow && (
+                  <span className="text-[11px] font-bold tracking-[0.25em] uppercase text-[#F5B041]">
+                    {promo.eyebrow}
+                  </span>
+                )}
                 <h3 className="font-serif italic text-3xl sm:text-4xl lg:text-5xl font-bold text-[#FFF8EE] mt-1 leading-tight">
-                  Bakery Gift Boxes
+                  {promo.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#D8C7B8] font-light mt-2 max-w-md">
-                  A perfect treat for every celebration. Curated assortments of French macarons,
-                  fresh butter cookies, and artisan confectionery.
+                  {promo.subtitle}
                 </p>
               </div>
 
               {/* Red Ribbon Pill */}
-              <div className="pt-1">
-                <div className="inline-flex items-center justify-center bg-[#8B1E2D] text-white font-bold text-xs uppercase tracking-wider px-6 py-2 rounded-md shadow-lg border border-[#A52838]">
-                  Up to 15% Off
+              {promo.badge && (
+                <div className="pt-1">
+                  <div className="inline-flex items-center justify-center bg-[#8B1E2D] text-white font-bold text-xs uppercase tracking-wider px-6 py-2 rounded-md shadow-lg border border-[#A52838]">
+                    {promo.badge}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Action Button - Gold bordered pill */}
               <div className="pt-2">
                 <Link
-                  href="/shop?category=bakery-items"
+                  href={promo.link}
                   className="inline-flex items-center gap-2.5 px-7 py-3 rounded-full border-2 border-[#E58B23] bg-transparent hover:bg-[#E58B23] text-[#FBBF24] hover:text-[#240D04] font-bold text-xs transition-[background-color,color,scale] duration-300 shadow-md active:scale-95 group"
                 >
-                  <span>Shop Gift Boxes</span>
+                  <span>{promo.cta_label}</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -410,6 +417,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 7. PERFECT FOR EVERY OCCASION */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">

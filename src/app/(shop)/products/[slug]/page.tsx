@@ -1,11 +1,12 @@
 import React, { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/data/products";
+import { getCatalog, getProductBySlug } from "@/lib/catalog";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
 import type { Metadata } from "next";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
+export async function generateStaticParams() {
+  const { products } = await getCatalog();
+  return products.map((product) => ({
     slug: product.slug,
   }));
 }
@@ -16,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const product = await getProductBySlug(slug);
   if (!product) {
     return { title: "Product Not Found | Sandton Bakery" };
   }
@@ -32,7 +33,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     notFound();
