@@ -283,8 +283,8 @@ export default function CheckoutPage() {
                     </button>
                   </div>
                   <p className="text-xs text-[#5C4535] mt-2 leading-relaxed">
-                    35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli,
-                    Bengaluru – 560037
+                    12 Rivonia Road, Sandhurst,
+                    Sandton 2196
                   </p>
                 </div>
 

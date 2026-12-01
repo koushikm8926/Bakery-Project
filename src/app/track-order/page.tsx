@@ -63,7 +63,7 @@ export default function TrackOrderPage() {
     {
       title: "Out for Express Delivery",
       time: "Oct 31, 12:15 PM",
-      desc: "Delivery partner assigned: Ramesh K. (+91 98765 43210)",
+      desc: "Delivery partner assigned: Ramesh K. (+27 82 000 0000)",
       icon: Truck,
       done: matchedOrder?.status === "Delivered" || matchedOrder?.status === "Out for Delivery",
       active: matchedOrder?.status === "Out for Delivery",
@@ -262,7 +262,7 @@ export default function TrackOrderPage() {
               </h4>
               <p className="text-xs text-[#5C4535] leading-relaxed bg-[#FAF5EE] p-4 rounded-2xl border border-[#EADBCE]">
                 {matchedOrder?.address ||
-                  "12 Rivonia Road, Sandhurst, Sandton 2196 – 560037"}
+                  "12 Rivonia Road, Sandhurst, Sandton 2196"}
               </p>
             </div>
 
