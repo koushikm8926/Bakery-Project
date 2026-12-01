@@ -74,7 +74,7 @@ export function Footer() {
                 <YouTubeIcon className="w-10 h-10" />
               </a>
               <a
-                href="https://wa.me/919845050418"
+                href="https://wa.me/27633835284"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
@@ -175,17 +175,17 @@ export function Footer() {
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#E58B23] shrink-0 mt-0.5" />
                 <span>
-                  35, Ground Floor, 5th Cross, Lakshmi Layout, Marathahalli,
-                  Bengaluru - 560037
+                  54A Stiglingh Road, Edenburg,
+                  Sandton 2191, South Africa
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#E58B23] shrink-0" />
                 <a
-                  href="tel:+919845050418"
+                  href="tel:+27633835284"
                   className="hover:text-[#E58B23] transition-colors text-[13px]"
                 >
-                  +91 98450 50418
+                  +27 63 383 5284
                 </a>
               </li>
               <li className="flex items-center gap-2.5">

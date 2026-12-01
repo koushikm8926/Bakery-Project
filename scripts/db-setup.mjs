@@ -110,8 +110,8 @@ try {
     store: {
       name: "Sandton Bakery",
       email: "hello@sandtonbakery.co.za",
-      phone: "+27 11 000 0000",
-      address: "Sandton, Johannesburg, South Africa",
+      phone: "+27 63 383 5284",
+      address: "54A Stiglingh Road, Edenburg, Sandton 2191, South Africa",
       hours: "Mon–Sun, 7:00 AM – 8:00 PM",
     },
     delivery: {

@@ -108,7 +108,7 @@ const sections: LegalSection[] = [
     heading: "How to Cancel",
     body: (
       <p>
-        Call us on +91 98450 50418 or email support@sandtonbakery.com with your order number. You
+        Call us on +27 63 383 5284 or email support@sandtonbakery.com with your order number. You
         can check your order status on the{" "}
         <Link href="/track-order" className="text-[#8B1E2D] font-semibold underline">
           Track Order

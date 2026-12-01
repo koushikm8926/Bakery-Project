@@ -202,7 +202,7 @@ export default function RegisterPage() {
                     <input
                       type="tel"
                       required
-                      placeholder="+91 98450 50418"
+                      placeholder="+27 63 000 0000"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="w-full pl-10 pr-3 py-2.5 text-xs rounded-xl bg-[#FFFDF9] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
