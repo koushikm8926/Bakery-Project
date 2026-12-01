@@ -85,8 +85,8 @@ export default function NotFound() {
         <p className="text-xs text-[#9E8978] pt-4 flex items-center justify-center gap-1.5">
           <Phone className="w-3.5 h-3.5" />
           Need help? Call us on{" "}
-          <a href="tel:+919845050418" className="font-semibold text-[#8B1E2D] hover:underline">
-            +91 98450 50418
+          <a href="tel:+27633835284" className="font-semibold text-[#8B1E2D] hover:underline">
+            +27 63 383 5284
           </a>
         </p>
       </div>

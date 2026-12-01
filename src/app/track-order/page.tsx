@@ -170,7 +170,7 @@ export default function TrackOrderPage() {
                 Browse the Shop
               </Link>
               <a
-                href="tel:+919845050418"
+                href="tel:+27633835284"
                 className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-6 py-3 rounded-full border border-[#EADBCE] text-xs font-semibold text-[#2B170B] hover:bg-[#FAF5EE]"
               >
                 <Phone className="w-3.5 h-3.5 text-[#D97706]" />
@@ -203,14 +203,14 @@ export default function TrackOrderPage() {
 
             <div className="flex items-center gap-3">
               <a
-                href="tel:+919845050418"
+                href="tel:+27633835284"
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#EADBCE] text-xs font-semibold text-[#2B170B] hover:bg-[#FAF5EE]"
               >
                 <Phone className="w-3.5 h-3.5 text-[#D97706]" />
                 <span>Call Bakery</span>
               </a>
               <a
-                href="https://wa.me/919845050418"
+                href="https://wa.me/27633835284"
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:bg-[#20ba5a] shadow-sm transition-all hover:scale-105"
@@ -262,7 +262,7 @@ export default function TrackOrderPage() {
               </h4>
               <p className="text-xs text-[#5C4535] leading-relaxed bg-[#FAF5EE] p-4 rounded-2xl border border-[#EADBCE]">
                 {matchedOrder?.address ||
-                  "35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli, Bengaluru – 560037"}
+                  "12 Rivonia Road, Sandhurst, Sandton 2196 – 560037"}
               </p>
             </div>
 

@@ -86,8 +86,8 @@ export default function ContactPage() {
               <div className="flex-1">
                 <h4 className="font-serif font-bold text-sm text-[#2B170B]">Visit Our Store</h4>
                 <p className="text-xs text-[#5C4535] mt-1 leading-relaxed">
-                  35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli,
-                  Bengaluru – 560037, Karnataka, India
+                  54A Stiglingh Road, Edenburg,
+                  Sandton 2191, Johannesburg, South Africa
                 </p>
               </div>
             </div>
@@ -101,10 +101,10 @@ export default function ContactPage() {
                 <div>
                   <h4 className="font-serif font-bold text-sm text-[#2B170B]">Call Us</h4>
                   <a
-                    href="tel:+919845050418"
+                    href="tel:+27633835284"
                     className="text-xs font-semibold text-[#8B1E2D] hover:underline"
                   >
-                    +91 98450 50418
+                    +27 63 383 5284
                   </a>
                 </div>
               </div>
@@ -194,7 +194,7 @@ export default function ContactPage() {
                   <input
                     type="tel"
                     required
-                    placeholder="+91 98450 50418"
+                    placeholder="+27 63 000 0000"
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF5EE] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
@@ -288,7 +288,7 @@ export default function ContactPage() {
               <div>
                 <h3 className="font-serif text-xl font-bold text-[#2B170B]">Find Us on Map</h3>
                 <p className="text-xs text-[#8C7A6B]">
-                  Located in the heart of Marathahalli &bull; Free customer parking available
+                  Located in Edenburg, Sandton &bull; Free customer parking available
                 </p>
               </div>
               <Wheat className="w-4 h-4 text-[#D97706]" />
@@ -311,7 +311,7 @@ export default function ContactPage() {
               {/* Open in Google Maps Button */}
               <div className="absolute bottom-3 right-3">
                 <a
-                  href="https://maps.google.com"
+                  href="https://www.google.com/maps/search/?api=1&query=54A+Stiglingh+Road,+Edenburg,+Sandton+2191"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-white/95 hover:bg-white text-[#3A1407] text-xs font-bold px-3 py-1.5 rounded-xl border border-[#EADBCE] shadow-sm flex items-center gap-1.5 transition-colors"

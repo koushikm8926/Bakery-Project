@@ -25,7 +25,7 @@ const FAQ_DATA: FAQItem[] = [
     category: "delivery",
     question: "Do you offer same-day delivery for cakes and bakery items?",
     answer:
-      "Yes! We offer guaranteed same-day delivery within 2 to 4 hours across Sandton, Bengaluru, and surrounding neighborhoods. To secure a specific afternoon or evening slot, we recommend placing your order before 2:00 PM.",
+      "Yes! We offer guaranteed same-day delivery within 2 to 4 hours across Sandton, Johannesburg and surrounding neighborhoods. To secure a specific afternoon or evening slot, we recommend placing your order before 2:00 PM.",
   },
   {
     category: "delivery",
@@ -211,15 +211,15 @@ export default function FAQPage() {
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <a
-              href="tel:+919845050418"
+              href="tel:+27633835284"
               className="inline-flex items-center gap-2 bg-[#3A1407] hover:bg-[#250D04] text-white text-xs font-bold px-6 py-3 rounded-full transition-colors shadow-sm"
             >
               <Phone className="w-4 h-4 text-[#FBBF24]" />
-              <span>Call +91 98450 50418</span>
+              <span>Call +27 63 383 5284</span>
             </a>
 
             <a
-              href="https://wa.me/919845050418"
+              href="https://wa.me/27633835284"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold px-6 py-3 rounded-full transition-all shadow-sm hover:scale-105"

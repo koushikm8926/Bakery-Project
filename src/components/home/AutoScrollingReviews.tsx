@@ -29,7 +29,7 @@ export const REVIEWS: Review[] = [
   {
     id: "rev-2",
     author: "James K.",
-    location: "Bengaluru, India",
+    location: "Rosebank, Johannesburg",
     avatarBg: "bg-[#D97706]",
     rating: 5,
     date: "3 days ago",
@@ -51,7 +51,7 @@ export const REVIEWS: Review[] = [
   {
     id: "rev-4",
     author: "Sai Kumar",
-    location: "Bengaluru, India",
+    location: "Bryanston, Sandton",
     avatarBg: "bg-[#8B1E2D]",
     rating: 5,
     date: "1 week ago",
@@ -62,7 +62,7 @@ export const REVIEWS: Review[] = [
   {
     id: "rev-5",
     author: "Priya Sharma",
-    location: "Bengaluru, India",
+    location: "Fourways, Johannesburg",
     avatarBg: "bg-[#097939]",
     rating: 5,
     date: "1 week ago",
@@ -84,7 +84,7 @@ export const REVIEWS: Review[] = [
   {
     id: "rev-7",
     author: "Ananya Roy",
-    location: "Bengaluru, India",
+    location: "Rivonia, Sandton",
     avatarBg: "bg-[#7C3AED]",
     rating: 5,
     date: "2 weeks ago",
@@ -106,7 +106,7 @@ export const REVIEWS: Review[] = [
   {
     id: "rev-9",
     author: "Rohan Mehta",
-    location: "Bengaluru, India",
+    location: "Morningside, Sandton",
     avatarBg: "bg-[#C2410C]",
     rating: 5,
     date: "3 weeks ago",

@@ -121,9 +121,9 @@ export function LegalPage({ eyebrow, title, intro, lastUpdated, sections }: Lega
                 <Mail className="w-4 h-4 text-[#E58B23]" />
                 support@sandtonbakery.com
               </a>
-              <a href="tel:+919845050418" className="flex items-center gap-2 hover:text-[#F5B041]">
+              <a href="tel:+27633835284" className="flex items-center gap-2 hover:text-[#F5B041]">
                 <Phone className="w-4 h-4 text-[#E58B23]" />
-                +91 98450 50418
+                +27 63 383 5284
               </a>
             </div>
           </div>

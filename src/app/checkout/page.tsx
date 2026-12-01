@@ -83,8 +83,8 @@ export default function CheckoutPage() {
   const handlePlaceOrder = () => {
     const addressStr =
       selectedAddress === "home"
-        ? "35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli, Bengaluru - 560037"
-        : "2nd Floor, Prestige Tech Park, Inner Ring Road, Bengaluru - 560103";
+        ? "12 Rivonia Road, Sandhurst, Sandton 2196"
+        : "3rd Floor, 140 West Street, Sandown, Sandton 2196";
 
     const paymentStr =
       paymentMethod === "upi"
@@ -314,7 +314,7 @@ export default function CheckoutPage() {
                     </button>
                   </div>
                   <p className="text-xs text-[#5C4535] mt-2 leading-relaxed">
-                    2nd Floor, Prestige Tech Park, Inner Ring Road, Bengaluru – 560103
+                    3rd Floor, 140 West Street, Sandown, Sandton 2196 – 560103
                   </p>
                 </div>
               </div>

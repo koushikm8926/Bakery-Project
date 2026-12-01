@@ -430,8 +430,8 @@ export default function AccountPage() {
                       Home (Default)
                     </span>
                     <p className="text-xs text-[#5C4535] leading-relaxed">
-                      35, Ground Floor, 5th Cross, Lakshmi Layout, Munnekolala, Marathahalli,
-                      Bengaluru - 560037
+                      12 Rivonia Road, Sandhurst,
+                      Sandton 2196
                     </p>
                   </div>
                   <div className="p-4 rounded-2xl border border-[#F0E5D8] bg-white space-y-2">
@@ -439,7 +439,7 @@ export default function AccountPage() {
                       Office
                     </span>
                     <p className="text-xs text-[#5C4535] leading-relaxed">
-                      2nd Floor, Prestige Tech Park, Inner Ring Road, Bengaluru - 560103
+                      3rd Floor, 140 West Street, Sandown, Sandton 2196
                     </p>
                   </div>
                 </div>
@@ -461,7 +461,7 @@ export default function AccountPage() {
                   </button>
                 </div>
                 <div className="p-4 bg-[#FAF5EE] rounded-2xl text-xs text-[#5C4535] space-y-2">
-                  <p>Sai Kumar &bull; saikumar@gmail.com &bull; +91 98450 50418</p>
+                  <p>Sai Kumar &bull; saikumar@gmail.com &bull; +27 82 000 0000</p>
                   <p className="text-emerald-700 font-semibold">
                     ✓ Verified Customer &bull; 100% Secure Account
                   </p>

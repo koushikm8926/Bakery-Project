@@ -372,7 +372,7 @@ export function ProductDetailView({ product }: { product: Product }) {
               <input
                 type="text"
                 maxLength={6}
-                placeholder="Enter Pincode (e.g. 560037)"
+                placeholder="Enter Pincode (e.g. 2191)"
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}
                 className="flex-1 px-3 py-2 text-xs rounded-xl bg-white border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
@@ -513,7 +513,7 @@ export function ProductDetailView({ product }: { product: Product }) {
               </h3>
               <p className="text-sm text-[#5C4535] leading-relaxed">
                 {product.deliveryInfo ||
-                  "We hand-deliver our cakes in temperature-controlled boxes with complimentary message cards, candles, and a wooden cake knife. Available in Sandton, Bengaluru and surrounding delivery radius."}
+                  "We hand-deliver our cakes in temperature-controlled boxes with complimentary message cards, candles, and a wooden cake knife. Available in Sandton, Johannesburg and surrounding delivery radius."}
               </p>
             </div>
           )}
