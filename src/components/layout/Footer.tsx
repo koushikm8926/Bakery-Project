@@ -154,7 +154,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[#E58B23] transition-colors">
+                <Link href="/delivery-policy" className="hover:text-[#E58B23] transition-colors">
                   Shipping &amp; Delivery
                 </Link>
               </li>
@@ -209,17 +209,23 @@ export function Footer() {
         <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#9E8978]">
           <p>© 2025 Sandton Bakery. All Rights Reserved.</p>
 
-          <div className="flex items-center gap-6">
-            <Link href="/privacy-policy" className="hover:text-[#E58B23]">
-              Privacy Policy
-            </Link>
+          <nav aria-label="Policies" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <Link href="/terms" className="hover:text-[#E58B23]">
               Terms & Conditions
             </Link>
-            <Link href="/refund-policy" className="hover:text-[#E58B23]">
-              Cancellation & Refund
+            <Link href="/privacy-policy" className="hover:text-[#E58B23]">
+              Privacy Policy
             </Link>
-          </div>
+            <Link href="/refund-policy" className="hover:text-[#E58B23]">
+              Refund Policy
+            </Link>
+            <Link href="/cancellation-policy" className="hover:text-[#E58B23]">
+              Cancellation Policy
+            </Link>
+            <Link href="/delivery-policy" className="hover:text-[#E58B23]">
+              Delivery Policy
+            </Link>
+          </nav>
 
           {/* Official Colorful Payment Badges */}
           <div className="flex items-center gap-2">

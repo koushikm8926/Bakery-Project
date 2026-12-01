@@ -483,6 +483,15 @@ export default function CheckoutPage() {
               <span>{submitting ? "Placing your order…" : <>Place Order &middot; R{totalAmount} &rarr;</>}</span>
             </button>
 
+            <p className="text-[11px] text-center text-[#8C7A6B] leading-relaxed">
+              By placing your order you agree to our{" "}
+              <Link href="/terms" target="_blank" className="underline hover:text-[#8B1E2D]">Terms</Link>,{" "}
+              <Link href="/privacy-policy" target="_blank" className="underline hover:text-[#8B1E2D]">Privacy</Link>,{" "}
+              <Link href="/refund-policy" target="_blank" className="underline hover:text-[#8B1E2D]">Refund</Link>,{" "}
+              <Link href="/cancellation-policy" target="_blank" className="underline hover:text-[#8B1E2D]">Cancellation</Link> and{" "}
+              <Link href="/delivery-policy" target="_blank" className="underline hover:text-[#8B1E2D]">Delivery</Link> policies.
+            </p>
+
             {/* Security Promise */}
             <div className="flex items-center justify-center gap-2 text-[10px] text-[#8C7A6B] pt-2">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />

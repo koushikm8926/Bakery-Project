@@ -61,13 +61,13 @@ const FAQ_DATA: FAQItem[] = [
     category: "payments",
     question: "What payment methods do you accept?",
     answer:
-      "We accept all major payment methods including Instant UPI (Google Pay, PhonePe, Paytm), Credit & Debit Cards (Visa, Mastercard, RuPay, Amex), Net Banking across 50+ banks, and mobile wallets. All transactions are 256-bit SSL encrypted.",
+      "You can pay Cash on Delivery (cash or card when your order arrives), by EFT / bank transfer, or by credit or debit card through a secure payment link we send you. All online transactions are SSL encrypted.",
   },
   {
     category: "payments",
     question: "Can I cancel or reschedule my order?",
     answer:
-      "Standard shop orders can be rescheduled or cancelled with a full refund up to 4 hours before the selected delivery time slot. For custom cakes, cancellations are free up to 24 hours prior to baking.",
+      "Standard shop orders can be rescheduled or cancelled with a full refund up to 4 hours before the selected delivery time slot. For custom cakes, cancellations are free up to 24 hours prior to baking. See our Cancellation Policy and Refund Policy for full details.",
   },
 ];
 

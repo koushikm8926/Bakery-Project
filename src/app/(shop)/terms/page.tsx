@@ -83,6 +83,13 @@ const sections: LegalSection[] = [
           will try to contact you; a re-delivery fee may apply.
         </li>
         <li>
+          Delivery areas, slots and charges are set out in our{" "}
+          <Link href="/delivery-policy" className="text-[#8B1E2D] font-semibold underline">
+            Delivery Policy
+          </Link>
+          .
+        </li>
+        <li>
           Delays caused by weather, traffic or other events outside our control are not treated as
           a breach of these terms.
         </li>
@@ -106,9 +113,13 @@ const sections: LegalSection[] = [
     heading: "Cancellations & Refunds",
     body: (
       <p>
-        Cancellations, rescheduling and refunds are governed by our{" "}
+        Cancellations and rescheduling are governed by our{" "}
+        <Link href="/cancellation-policy" className="text-[#8B1E2D] font-semibold underline">
+          Cancellation Policy
+        </Link>
+        , and refunds by our{" "}
         <Link href="/refund-policy" className="text-[#8B1E2D] font-semibold underline">
-          Cancellation &amp; Refund Policy
+          Refund Policy
         </Link>
         .
       </p>
@@ -152,7 +163,7 @@ export default function TermsPage() {
       eyebrow="The Fine Print"
       title="Terms & Conditions"
       intro="Please read these terms carefully. They explain how ordering, delivery and using our website work."
-      lastUpdated="17 November 2026"
+      lastUpdated="1 December 2026"
       sections={sections}
     />
   );

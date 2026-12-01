@@ -19,7 +19,9 @@ interface LegalPageProps {
 const LEGAL_LINKS = [
   { href: "/privacy-policy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms & Conditions" },
-  { href: "/refund-policy", label: "Cancellation & Refund" },
+  { href: "/refund-policy", label: "Refund Policy" },
+  { href: "/cancellation-policy", label: "Cancellation Policy" },
+  { href: "/delivery-policy", label: "Delivery Policy" },
 ];
 
 export function LegalPage({ eyebrow, title, intro, lastUpdated, sections }: LegalPageProps) {

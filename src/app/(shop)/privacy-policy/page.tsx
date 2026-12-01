@@ -25,7 +25,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Payment information</strong> – processed securely by our payment partners. We
-            never store your full card number, CVV or UPI PIN.
+            never store your full card number or CVV.
           </li>
           <li>
             <strong>Usage data</strong> – pages visited, device and browser type, and cart or
@@ -133,7 +133,7 @@ export default function PrivacyPolicyPage() {
       eyebrow="Your Privacy Matters"
       title="Privacy Policy"
       intro="We respect your privacy. This policy explains what information we collect, why we collect it and how we keep it safe."
-      lastUpdated="17 November 2026"
+      lastUpdated="1 December 2026"
       sections={sections}
     />
   );
