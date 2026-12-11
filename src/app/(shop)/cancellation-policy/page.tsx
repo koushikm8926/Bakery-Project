@@ -5,112 +5,102 @@ import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 export const metadata: Metadata = {
   title: "Cancellation Policy | Sandton Bakery",
   description:
-    "When and how you can cancel or reschedule a Sandton Bakery order, including custom cakes.",
+    "How to cancel a Sandton Bakery order, the notice we ask for, and how deposits and work already completed are handled.",
 };
 
 const linkCls = "text-[#8B1E2D] font-semibold underline";
 
 const sections: LegalSection[] = [
   {
-    id: "standard-orders",
-    heading: "Cancelling Standard Orders",
+    id: "change-of-mind",
+    heading: "Change-of-Mind Cancellations",
     body: (
       <>
         <p>
-          You can cancel shop orders (cakes, pastries, breads and gift boxes) free of charge{" "}
-          <strong>up to 4 hours before your delivery slot starts</strong>.
-        </p>
-        <p>
-          Within 4 hours of the slot, your order is usually already being baked or packed, so we
-          cannot cancel it. You may still be able to change the delivery address or the
-          recipient&apos;s details. Just call us.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "custom-cakes",
-    heading: "Cancelling Custom Cakes",
-    body: (
-      <>
-        <p>
-          Custom cakes are made to your design, so ingredients and decorations are prepared in
-          advance:
+          Please contact us as soon as possible if you need to cancel. As a requested notice
+          period, please give at least:
         </p>
         <ul>
           <li>
-            <strong>More than 24 hours before baking:</strong> free cancellation.
+            <strong>24 hours</strong> before collection/delivery for standard bakery orders; and
           </li>
           <li>
-            <strong>Less than 24 hours before baking:</strong> 50% of the order value is charged to
-            cover ingredients and decorations already prepared.
-          </li>
-          <li>
-            <strong>Once baking has started:</strong> the order cannot be cancelled.
+            <strong>72 hours</strong> for customised cakes or special-event orders.
           </li>
         </ul>
-        <p>We confirm the baking date for every custom cake when we accept the order.</p>
+        <p>These notice periods do not waive any rights you have under applicable law.</p>
       </>
     ),
   },
   {
-    id: "rescheduling",
-    heading: "Rescheduling",
+    id: "deposits",
+    heading: "Deposits and Work Already Completed",
     body: (
       <p>
-        You can move your delivery to another date or slot free of charge, as long as you ask
-        before the cancellation window above closes. New slots depend on availability. Changes
-        to a custom cake&apos;s design after we have accepted it may change the price or the
-        earliest delivery date.
+        We assess cancellations fairly. Where permitted by law, we may deduct reasonable costs
+        actually incurred or committed for that specific order, such as ingredients bought
+        specifically for it, personalised decorations or work already completed. We will explain
+        any deduction and refund any remaining balance.{" "}
+        <strong>A deposit is not automatically non-refundable.</strong>
       </p>
     ),
   },
   {
-    id: "cancellations-by-us",
-    heading: "Cancellations by Sandton Bakery",
+    id: "late-cancellations",
+    heading: "Late Cancellations and Prepared Orders",
     body: (
-      <>
-        <p>We may need to cancel an order, for example when:</p>
-        <ul>
-          <li>An item or ingredient is unavailable and you do not want a substitute.</li>
-          <li>The delivery address is outside our service area.</li>
-          <li>A price was listed incorrectly, or we cannot verify payment.</li>
-          <li>Severe weather or another event outside our control makes delivery unsafe.</li>
-        </ul>
-        <p>
-          If we cancel, we will contact you straight away and refund the full amount you paid.
-        </p>
-      </>
+      <p>
+        If an order has already been baked, decorated, personalised or dispatched, cancellation
+        may no longer be practical. We will consider the stage of preparation, costs reasonably
+        incurred and available options. Statutory consumer rights are not affected.
+      </p>
+    ),
+  },
+  {
+    id: "perishable-customised",
+    heading: "Perishable and Customised Products",
+    body: (
+      <p>
+        Freshly baked goods are perishable, and some cakes are made to a customer&apos;s
+        specifications or personalised. They may not be suitable for return simply because a
+        customer changes their mind. This does not remove your rights if goods are defective,
+        unsafe, not as described or otherwise covered by consumer law. The ECTA online cooling-off
+        right has exceptions, including certain foodstuffs and goods made to a consumer&apos;s
+        specifications or likely to deteriorate rapidly; whether an exception applies depends on
+        the transaction.
+      </p>
     ),
   },
   {
     id: "how-to-cancel",
-    heading: "How to Cancel or Reschedule",
+    heading: "How to Request a Cancellation",
     body: (
       <>
         <p>
-          Call or WhatsApp us on +27 63 383 5284, or email support@sandtonbakery.com, with your
-          order number. A cancellation is final once we confirm it back to you. You can check your
-          order status on the{" "}
-          <Link href="/track-order" className={linkCls}>
-            Track Order
-          </Link>{" "}
-          page.
+          Call or{" "}
+          <a href="https://wa.me/27633835284" target="_blank" rel="noreferrer" className={linkCls}>
+            WhatsApp
+          </a>{" "}
+          <a href="tel:+27633835284" className={linkCls}>
+            063 383 5284
+          </a>
+          . Please include:
+        </p>
+        <ul>
+          <li>your name;</li>
+          <li>your order number, if available;</li>
+          <li>the order date and the collection/delivery date; and</li>
+          <li>a brief explanation.</li>
+        </ul>
+        <p>
+          We will acknowledge your request and explain the next steps. Any money owed to you is
+          refunded as described in our{" "}
+          <Link href="/refund-policy" className={linkCls}>
+            Refund Policy
+          </Link>
+          .
         </p>
       </>
-    ),
-  },
-  {
-    id: "refunds",
-    heading: "Refunds for Cancelled Orders",
-    body: (
-      <p>
-        Money owed to you for a cancelled order is refunded as described in our{" "}
-        <Link href="/refund-policy" className={linkCls}>
-          Refund Policy
-        </Link>
-        . Cash on Delivery orders cancelled before delivery have nothing to refund.
-      </p>
     ),
   },
 ];
@@ -120,8 +110,8 @@ export default function CancellationPolicyPage() {
     <LegalPage
       eyebrow="Plans Change"
       title="Cancellation Policy"
-      intro="Plans change, and we understand. Here's when you can cancel or reschedule an order, and what happens if we have to cancel."
-      lastUpdated="1 December 2026"
+      intro="Plans change, and we understand. Here's the notice we ask for, how we treat deposits and what happens once an order is already being prepared."
+      lastUpdated="11 December 2026"
       sections={sections}
     />
   );

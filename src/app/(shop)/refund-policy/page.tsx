@@ -5,104 +5,96 @@ import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 export const metadata: Metadata = {
   title: "Refund Policy | Sandton Bakery",
   description:
-    "When Sandton Bakery refunds or replaces an order, and how and when refunds are paid.",
+    "What to do if a Sandton Bakery order is incorrect or damaged, and how and when approved refunds are paid.",
 };
 
 const linkCls = "text-[#8B1E2D] font-semibold underline";
 
 const sections: LegalSection[] = [
   {
-    id: "eligibility",
-    heading: "When You Can Get a Refund",
-    body: (
-      <>
-        <p>Because our products are fresh and perishable, we offer refunds when:</p>
-        <ul>
-          <li>
-            You cancel within the windows set out in our{" "}
-            <Link href="/cancellation-policy" className={linkCls}>
-              Cancellation Policy
-            </Link>
-            .
-          </li>
-          <li>We cancel your order for any reason.</li>
-          <li>Your order arrives damaged, incorrect or incomplete.</li>
-          <li>Your order is delivered significantly late because of us.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    id: "quality-issues",
-    heading: "Damaged, Wrong or Missing Items",
+    id: "incorrect-damaged",
+    heading: "Incorrect, Damaged or Unsatisfactory Orders",
     body: (
       <>
         <p>
-          If something isn&apos;t right with your order, tell us{" "}
-          <strong>within 2 hours of delivery</strong> and:
+          Please inspect your order on receipt. If it is incorrect, damaged, unsafe or does not
+          match the agreed order, contact us as soon as reasonably possible,{" "}
+          <strong>preferably within 24 hours</strong>, with your order details and clear
+          photographs where relevant.
         </p>
-        <ul>
-          <li>Share clear photos of the product and its packaging.</li>
-          <li>Include your order number.</li>
-          <li>Keep the product until we have reviewed your complaint.</li>
-        </ul>
         <p>
-          After checking, we will offer a free replacement, store credit or a full refund for the
-          affected items. The choice is yours where a replacement can be delivered in time.
+          We will investigate and, where required by law, arrange an appropriate remedy, which may
+          include a replacement, price reduction or refund.
         </p>
       </>
     ),
   },
   {
-    id: "non-refundable",
-    heading: "Non-Refundable Cases",
+    id: "cancellations",
+    heading: "Refunds for Cancelled Orders",
     body: (
-      <ul>
-        <li>Orders that could not be delivered because of a wrong address or no one available.</li>
-        <li>Personal taste preferences, once the product matches its description.</li>
-        <li>
-          Small differences in colour or decoration on handcrafted and custom cakes that do not
-          change the agreed design.
-        </li>
-        <li>Products damaged after delivery because of improper storage or handling.</li>
-        <li>Complaints raised more than 2 hours after delivery.</li>
-      </ul>
+      <p>
+        If you cancel an order, we assess it fairly, may deduct only reasonable costs actually
+        incurred for that specific order where permitted by law, and refund any remaining balance.
+        A deposit is not automatically non-refundable. See our{" "}
+        <Link href="/cancellation-policy" className={linkCls}>
+          Cancellation Policy
+        </Link>{" "}
+        for notice periods and details.
+      </p>
     ),
   },
   {
-    id: "refund-timeline",
-    heading: "How Refunds Are Paid",
+    id: "perishable-customised",
+    heading: "Perishable and Customised Products",
     body: (
-      <>
-        <p>
-          We process approved refunds within <strong>2 business days</strong>. Refunds go back to
-          your original payment method:
-        </p>
-        <ul>
-          <li>
-            <strong>Card payments:</strong> reversed to the same card. Your bank usually shows it
-            within 5 to 7 business days.
-          </li>
-          <li>
-            <strong>EFT / bank transfer:</strong> paid back to your bank account within 2 to 3
-            business days. We will ask you to confirm your banking details.
-          </li>
-          <li>
-            <strong>Cash on Delivery:</strong> refunded by EFT to a bank account you nominate.
-          </li>
-        </ul>
-        <p>If you choose store credit instead, it is added to your account immediately.</p>
-      </>
+      <p>
+        Freshly baked goods are perishable, and some cakes are made to a customer&apos;s
+        specifications or personalised. They may not be suitable for return simply because a
+        customer changes their mind. This does not remove your rights if goods are defective,
+        unsafe, not as described or otherwise covered by consumer law. The ECTA online cooling-off
+        right has exceptions, including certain foodstuffs and goods made to a consumer&apos;s
+        specifications or likely to deteriorate rapidly; whether an exception applies depends on
+        the transaction.
+      </p>
+    ),
+  },
+  {
+    id: "refund-timing",
+    heading: "Refund Method and Timing",
+    body: (
+      <p>
+        Approved refunds will normally be processed using the original payment method where
+        reasonably possible. We aim to initiate an agreed refund within{" "}
+        <strong>7–10 business days</strong> after receiving the information reasonably needed to
+        process it. Banks or payment providers may take additional time. Any statutory refund
+        period or remedy takes precedence.
+      </p>
     ),
   },
   {
     id: "how-to-request",
     heading: "How to Request a Refund",
     body: (
-      <p>
-        Call or WhatsApp us on +27 63 383 5284, or email support@sandtonbakery.com with your order
-        number and, for quality issues, photos of the product. We reply within one business day.
-      </p>
+      <>
+        <p>
+          Call or{" "}
+          <a href="https://wa.me/27633835284" target="_blank" rel="noreferrer" className={linkCls}>
+            WhatsApp
+          </a>{" "}
+          <a href="tel:+27633835284" className={linkCls}>
+            063 383 5284
+          </a>
+          . Please include:
+        </p>
+        <ul>
+          <li>your name;</li>
+          <li>your order number, if available;</li>
+          <li>the order date and the collection/delivery date; and</li>
+          <li>a brief explanation, with photographs if the order is damaged or incorrect.</li>
+        </ul>
+        <p>We will acknowledge your request and explain the next steps.</p>
+      </>
     ),
   },
   {
@@ -110,9 +102,10 @@ const sections: LegalSection[] = [
     heading: "Your Statutory Rights",
     body: (
       <p>
-        This policy does not affect your rights under the Consumer Protection Act, 2008 or the
-        Electronic Communications and Transactions Act, 2002. Where the law gives you more
-        protection, the law applies.
+        This policy does not limit any right or remedy you have under the Consumer Protection Act
+        68 of 2008 or the Electronic Communications and Transactions Act 25 of 2002. Your
+        statutory rights remain unaffected if goods are defective, unsafe or do not meet the
+        agreed description.
       </p>
     ),
   },
@@ -123,8 +116,8 @@ export default function RefundPolicyPage() {
     <LegalPage
       eyebrow="Fair & Simple"
       title="Refund Policy"
-      intro="If something goes wrong with your order, we'll make it right. Here's when we refund and how the money gets back to you."
-      lastUpdated="1 December 2026"
+      intro="If something isn't right with your order, tell us and we'll put it right. Here's what to do and how refunds are paid."
+      lastUpdated="11 December 2026"
       sections={sections}
     />
   );

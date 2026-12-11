@@ -6,132 +6,158 @@ import { getStoreSettings } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: "Delivery Policy | Sandton Bakery",
   description:
-    "Where Sandton Bakery delivers, delivery times and slots, delivery charges, and what happens if a delivery fails.",
+    "Sandton Bakery delivery areas and fees, estimated lead times, receiving your order, and what happens if a delivery is delayed.",
 };
 
 const linkCls = "text-[#8B1E2D] font-semibold underline";
 
+const LEAD_TIMES = [
+  {
+    type: "Available standard bakery items",
+    time: "Usually 1–3 business days after order and payment confirmation, subject to availability.",
+  },
+  {
+    type: "Customised cakes",
+    time: "Usually 3–5 business days after design, date and payment/deposit are confirmed.",
+  },
+  {
+    type: "Large, themed or special-event orders",
+    time: "Usually 5–7 business days or longer, depending on complexity and capacity.",
+  },
+  {
+    type: "Same-day or urgent orders",
+    time: "Only if expressly confirmed; availability is not guaranteed.",
+  },
+];
+
 export default async function DeliveryPolicyPage() {
-  // Fee, threshold and slots are set in the admin portal, so read them live.
+  // Fee and free-delivery threshold are set in the admin portal, so read them live.
   const { delivery } = await getStoreSettings();
 
   const sections: LegalSection[] = [
     {
-      id: "service-area",
-      heading: "Where We Deliver",
+      id: "areas-fees",
+      heading: "Delivery Areas and Fees",
       body: (
         <>
           <p>
-            We deliver across Sandton, Johannesburg and surrounding suburbs in Gauteng. If your
-            address is outside our service area, we will contact you before baking and refund
-            your order in full if we cannot deliver.
+            Delivery availability depends on the address, product, order size and available
+            capacity. <Link href="/contact" className={linkCls}>Contact us</Link> or check at
+            checkout to confirm whether we deliver to your area. Collection arrangements, where
+            offered, will be confirmed with your order.
           </p>
           <p>
-            You can also collect your order from our bakery at 54A Stiglingh Road, Edenburg,
-            Sandton. Please choose this in the order notes at checkout.
+            Any delivery fee will be quoted before you confirm and pay. Our standard delivery fee
+            is currently <strong>R{delivery.charge}</strong>, with free delivery on orders of{" "}
+            <strong>R{delivery.freeAbove}</strong> or more.
           </p>
         </>
       ),
     },
     {
-      id: "delivery-times",
-      heading: "Delivery Days & Slots",
+      id: "lead-times",
+      heading: "Estimated Delivery Timelines",
       body: (
         <>
           <p>
-            We deliver seven days a week. At checkout you choose a delivery day (up to five days
-            ahead) and one of these slots:
+            The following are planning estimates only and must be confirmed with Sandton Bakery
+            when ordering:
           </p>
-          <ul>
-            {delivery.slots.map((slot) => (
-              <li key={slot}>{slot}</li>
-            ))}
-          </ul>
-          <p>
-            <strong>Same-day delivery</strong> is available for in-stock items. Order before
-            2:00 PM to get an afternoon slot the same day. Custom cakes need at least 24
-            hours&apos; notice, and multi-tier cakes 3 to 5 days.
-          </p>
+          <div className="overflow-x-auto rounded-xl border border-[#F0E3D3]">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#3B190B] text-[#FFF8EE]">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Order type
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Suggested notice / lead time
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0E3D3]">
+                {LEAD_TIMES.map((row) => (
+                  <tr key={row.type} className="bg-[#FFFBF5]">
+                    <td className="px-4 py-3 font-medium text-[#2B170B] align-top sm:w-2/5">
+                      {row.type}
+                    </td>
+                    <td className="px-4 py-3 align-top">{row.time}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       ),
     },
     {
-      id: "charges",
-      heading: "Delivery Charges",
-      body: (
-        <ul>
-          <li>
-            Orders under R{delivery.freeAbove}: a flat delivery fee of{" "}
-            <strong>R{delivery.charge}</strong>.
-          </li>
-          <li>
-            Orders of R{delivery.freeAbove} or more: <strong>free delivery</strong>.
-          </li>
-          <li>
-            The delivery fee is shown in your order summary before you pay. Collection from the
-            bakery is free.
-          </li>
-        </ul>
-      ),
-    },
-    {
-      id: "handling",
-      heading: "How We Deliver",
+      id: "date-time",
+      heading: "Delivery Date and Time",
       body: (
         <p>
-          Cakes are chilled, packed in reinforced boxes with anti-slip pads and carried in
-          temperature-controlled vehicles. Our driver will call you when they are on the way. Please
-          check your order when you receive it and refrigerate cream cakes straight away.
+          We will agree an estimated delivery date and, where possible, a delivery window before
+          confirming the order. Please order early for weekends, public holidays and busy
+          celebration periods. An estimate is not a guaranteed time unless we expressly confirm it
+          as such.
         </p>
       ),
     },
     {
       id: "receiving",
-      heading: "Receiving Your Order",
-      body: (
-        <ul>
-          <li>
-            Please make sure someone is available at the address during your slot. Add gate codes
-            or complex details in the order notes.
-          </li>
-          <li>
-            If no one is available, the driver will try to call you and wait up to 10 minutes. We
-            can leave the order with a security guard or neighbour only if you tell us to.
-          </li>
-          <li>
-            If we still cannot deliver, we return the order to the bakery. You can collect it the
-            same day or book a re-delivery, which is charged at the standard delivery fee.
-          </li>
-        </ul>
-      ),
-    },
-    {
-      id: "delays",
-      heading: "Delays",
+      heading: "Address and Receiving the Order",
       body: (
         <p>
-          We aim to deliver within your chosen slot. Traffic, load-shedding, severe weather or
-          other events outside our control can occasionally cause delays. If your order will be
-          late, we will let you know as soon as possible. If a delay caused by us means your order
-          arrives too late to be used, contact us for a refund under our{" "}
-          <Link href="/refund-policy" className={linkCls}>
-            Refund Policy
-          </Link>
-          .
+          You must provide a complete and accurate address, working contact number and access
+          instructions. Please ensure you or an authorised recipient is available. If nobody is
+          available, we will contact you to agree what can reasonably be done. Any second delivery
+          attempt or redelivery fee will be communicated and agreed before it is charged.
         </p>
       ),
     },
     {
-      id: "problems",
-      heading: "Damaged or Missing Items",
+      id: "handling",
+      heading: "Handling Cakes and Fresh Products",
       body: (
         <p>
-          If anything arrives damaged, wrong or missing, tell us within 2 hours of delivery with
-          photos and your order number. See our{" "}
+          We package products with reasonable care for transport. Keep cakes level and handle them
+          carefully. Follow storage instructions supplied and refrigerate products where
+          instructed. After delivery and acceptance, store products as directed. We are not
+          responsible for damage caused after acceptance by improper handling or storage.
+        </p>
+      ),
+    },
+    {
+      id: "delays",
+      heading: "Delays and Failed Delivery",
+      body: (
+        <p>
+          Traffic, severe weather, vehicle problems, high order volumes or events outside our
+          reasonable control may affect delivery. If we become aware of a significant delay, we
+          will contact you with an update and, where possible, a revised estimate. If we cannot
+          fulfil the order within the agreed or legally applicable period, your cancellation and
+          refund rights under applicable law remain available.
+        </p>
+      ),
+    },
+    {
+      id: "inspection",
+      heading: "Inspection and Delivery Enquiries",
+      body: (
+        <p>
+          Please check your order on arrival and notify us promptly if it is damaged, incorrect or
+          incomplete (see our{" "}
           <Link href="/refund-policy" className={linkCls}>
             Refund Policy
-          </Link>{" "}
-          for how we put it right. You can follow your order on the{" "}
+          </Link>
+          ). Goods remain our responsibility until delivery is completed and accepted, subject to
+          applicable law. For delivery availability, timing or updates, call or{" "}
+          <a href="https://wa.me/27633835284" target="_blank" rel="noreferrer" className={linkCls}>
+            WhatsApp
+          </a>{" "}
+          <a href="tel:+27633835284" className={linkCls}>
+            063 383 5284
+          </a>
+          , or follow your order on the{" "}
           <Link href="/track-order" className={linkCls}>
             Track Order
           </Link>{" "}
@@ -145,8 +171,8 @@ export default async function DeliveryPolicyPage() {
     <LegalPage
       eyebrow="Fresh to Your Door"
       title="Delivery Policy"
-      intro="Everything you need to know about where we deliver, when your order arrives and what it costs."
-      lastUpdated="1 December 2026"
+      intro="Where we deliver, how much notice we need, and what to expect when your order arrives."
+      lastUpdated="11 December 2026"
       sections={sections}
     />
   );

@@ -5,153 +5,142 @@ import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 export const metadata: Metadata = {
   title: "Terms & Conditions | Sandton Bakery",
   description:
-    "The terms that apply when you use the Sandton Bakery website and place orders for cakes, pastries and breads.",
+    "The terms that apply to orders placed with Sandton Bakery through our website, WhatsApp, telephone or other sales channels.",
 };
+
+const linkCls = "text-[#8B1E2D] font-semibold underline";
 
 const sections: LegalSection[] = [
   {
-    id: "acceptance",
-    heading: "Acceptance of Terms",
+    id: "about",
+    heading: "About These Terms",
     body: (
       <p>
-        By using the Sandton Bakery website or placing an order, you agree to these Terms &amp;
-        Conditions and to our{" "}
-        <Link href="/privacy-policy" className="text-[#8B1E2D] font-semibold underline">
+        These terms apply to orders placed with Sandton Bakery through our website, WhatsApp,
+        telephone or other sales channels. By placing an order, you agree to these terms, subject
+        to your rights under South African law. How we handle your personal information is
+        explained in our{" "}
+        <Link href="/privacy-policy" className={linkCls}>
           Privacy Policy
-        </Link>
-        . If you do not agree, please do not use the site.
-      </p>
-    ),
-  },
-  {
-    id: "accounts",
-    heading: "Your Account",
-    body: (
-      <ul>
-        <li>You must give accurate name, phone and address details so we can deliver.</li>
-        <li>You are responsible for keeping your password confidential.</li>
-        <li>We may suspend accounts used for fraud or misuse.</li>
-      </ul>
-    ),
-  },
-  {
-    id: "orders",
-    heading: "Orders & Pricing",
-    body: (
-      <ul>
-        <li>All prices are in South African Rand (ZAR / R) and include applicable taxes unless stated.</li>
-        <li>
-          An order is confirmed only after payment succeeds and you receive a confirmation
-          message.
-        </li>
-        <li>
-          We may cancel and fully refund an order if an item is unavailable or a price was listed
-          incorrectly.
-        </li>
-        <li>Product photos are for illustration; small differences in decoration may occur.</li>
-      </ul>
-    ),
-  },
-  {
-    id: "custom-cakes",
-    heading: "Custom Cakes",
-    body: (
-      <ul>
-        <li>
-          Single-tier custom cakes need at least 24 hours&apos; notice; multi-tier cakes need 3 to
-          5 days.
-        </li>
-        <li>
-          We try to match your reference design closely, but handcrafted cakes may vary slightly
-          in colour and finish.
-        </li>
-        <li>
-          You must not submit designs that infringe someone else&apos;s trademark or copyright, or
-          that are offensive.
-        </li>
-      </ul>
-    ),
-  },
-  {
-    id: "delivery",
-    heading: "Delivery",
-    body: (
-      <ul>
-        <li>We deliver within 2 to 4 hours across our service areas, in the slot you choose.</li>
-        <li>
-          Please make sure someone is available to receive the order. If no one is available, we
-          will try to contact you; a re-delivery fee may apply.
-        </li>
-        <li>
-          Delivery areas, slots and charges are set out in our{" "}
-          <Link href="/delivery-policy" className="text-[#8B1E2D] font-semibold underline">
-            Delivery Policy
-          </Link>
-          .
-        </li>
-        <li>
-          Delays caused by weather, traffic or other events outside our control are not treated as
-          a breach of these terms.
-        </li>
-      </ul>
-    ),
-  },
-  {
-    id: "allergens",
-    heading: "Allergens & Food Safety",
-    body: (
-      <p>
-        Our kitchen handles wheat, dairy, eggs and tree nuts. Even items marked eggless may contain
-        traces of these allergens. Please read the product details and contact us before ordering
-        if you have an allergy. Perishable items should be refrigerated and eaten within the times
-        given on the product page.
-      </p>
-    ),
-  },
-  {
-    id: "cancellations",
-    heading: "Cancellations & Refunds",
-    body: (
-      <p>
-        Cancellations and rescheduling are governed by our{" "}
-        <Link href="/cancellation-policy" className="text-[#8B1E2D] font-semibold underline">
-          Cancellation Policy
-        </Link>
-        , and refunds by our{" "}
-        <Link href="/refund-policy" className="text-[#8B1E2D] font-semibold underline">
-          Refund Policy
         </Link>
         .
       </p>
     ),
   },
   {
-    id: "intellectual-property",
-    heading: "Intellectual Property",
+    id: "products",
+    heading: "Products",
     body: (
       <p>
-        All content on this site, including logos, photos, recipes and text, belongs to Sandton
-        Bakery and may not be copied or reused without our written permission.
+        We prepare and sell bakery products including cakes, bread, cookies, pastries and
+        desserts. Product photographs are examples. Handmade products may vary slightly in colour,
+        decoration, size or appearance. We will make reasonable efforts to supply products that
+        match the description and agreed specifications.
       </p>
     ),
   },
   {
-    id: "liability",
-    heading: "Limitation of Liability",
+    id: "orders",
+    heading: "Orders and Confirmation",
     body: (
       <p>
-        To the extent permitted by law, our total liability for any order is limited to the amount
-        you paid for that order.
+        An order is accepted only once Sandton Bakery has confirmed the products, price,
+        collection or delivery arrangements and any required payment or deposit. For customised
+        cakes, please check the spelling, wording, design, size, flavour and date in your
+        confirmation. Changes may not be possible once preparation has started.
       </p>
     ),
   },
   {
-    id: "governing-law",
-    heading: "Governing Law",
+    id: "prices-payment",
+    heading: "Prices and Payment",
     body: (
       <p>
-        These terms are governed by the laws of the Republic of South Africa. Any disputes are subject to the exclusive
-        jurisdiction of the courts in Johannesburg, Gauteng.
+        Prices are quoted in South African rand (ZAR). Delivery fees and other applicable charges
+        will be communicated before you confirm the order. Payment instructions and accepted
+        methods will be provided when the order is confirmed. An order is secured only when the
+        agreed payment or deposit has been received and confirmed.
+      </p>
+    ),
+  },
+  {
+    id: "allergens",
+    heading: "Ingredients and Allergens",
+    body: (
+      <p>
+        Products may contain or come into contact with common allergens, including wheat/gluten,
+        eggs, milk, soya, peanuts and tree nuts. Tell us about allergies or dietary requirements
+        before ordering. We will share ingredient information available to us and take reasonable
+        care, but cannot guarantee an allergen-free environment or absence of cross-contact.{" "}
+        <strong>Do not order a product if its ingredients may be unsafe for you.</strong>
+      </p>
+    ),
+  },
+  {
+    id: "customer-responsibilities",
+    heading: "Customer Responsibilities",
+    body: (
+      <p>
+        Please provide an accurate name, contact number, delivery address, access instructions and
+        requested date. You are responsible for checking the order confirmation and ensuring
+        someone is available to receive the order. Follow the storage, transport and serving
+        instructions supplied.
+      </p>
+    ),
+  },
+  {
+    id: "availability",
+    heading: "Availability and Substitutions",
+    body: (
+      <p>
+        Products are subject to ingredient and production availability. If we cannot supply an
+        item as confirmed, we will contact you to discuss an alternative, revised date or refund,
+        as appropriate. We will not make a material substitution without your agreement.
+      </p>
+    ),
+  },
+  {
+    id: "related-policies",
+    heading: "Cancellations, Refunds and Delivery",
+    body: (
+      <p>
+        Cancellations are covered by our{" "}
+        <Link href="/cancellation-policy" className={linkCls}>
+          Cancellation Policy
+        </Link>
+        , refunds and remedies by our{" "}
+        <Link href="/refund-policy" className={linkCls}>
+          Refund Policy
+        </Link>
+        , and delivery areas, fees and timelines by our{" "}
+        <Link href="/delivery-policy" className={linkCls}>
+          Delivery Policy
+        </Link>
+        .
+      </p>
+    ),
+  },
+  {
+    id: "consumer-rights",
+    heading: "Consumer Rights and Contact",
+    body: (
+      <p>
+        Nothing in these terms limits a right or remedy that cannot lawfully be limited under
+        South African law, including the Consumer Protection Act 68 of 2008 and the Electronic
+        Communications and Transactions Act 25 of 2002. Your statutory rights remain unaffected if
+        goods are defective, unsafe or do not meet the agreed description. Contact us on{" "}
+        <a href="tel:+27633835284" className={linkCls}>
+          063 383 5284
+        </a>{" "}
+        (call or{" "}
+        <a href="https://wa.me/27633835284" target="_blank" rel="noreferrer" className={linkCls}>
+          WhatsApp
+        </a>
+        ) or through our{" "}
+        <Link href="/contact" className={linkCls}>
+          Contact page
+        </Link>
+        .
       </p>
     ),
   },
@@ -162,8 +151,8 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="The Fine Print"
       title="Terms & Conditions"
-      intro="Please read these terms carefully. They explain how ordering, delivery and using our website work."
-      lastUpdated="1 December 2026"
+      intro="These terms explain how ordering, payment, allergens and substitutions work when you buy from Sandton Bakery."
+      lastUpdated="11 December 2026"
       sections={sections}
     />
   );

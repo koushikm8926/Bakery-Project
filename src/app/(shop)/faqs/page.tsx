@@ -23,9 +23,9 @@ interface FAQItem {
 const FAQ_DATA: FAQItem[] = [
   {
     category: "delivery",
-    question: "Do you offer same-day delivery for cakes and bakery items?",
+    question: "How long does delivery take? Do you offer same-day delivery?",
     answer:
-      "Yes! We offer guaranteed same-day delivery within 2 to 4 hours across Sandton, Johannesburg and surrounding neighborhoods. To secure a specific afternoon or evening slot, we recommend placing your order before 2:00 PM.",
+      "Available standard bakery items usually take 1–3 business days after your order and payment are confirmed. Same-day or urgent orders are possible only if we expressly confirm them, and availability is not guaranteed. We agree an estimated delivery date and, where possible, a delivery window before confirming your order. See our Delivery Policy for full details.",
   },
   {
     category: "delivery",
@@ -49,13 +49,13 @@ const FAQ_DATA: FAQItem[] = [
     category: "ingredients",
     question: "Do you cater to nut or gluten allergies?",
     answer:
-      "While we take great care in food handling, all our bakery creations are prepared in an artisan kitchen that handles wheat flour, dairy, eggs, and tree nuts (such as almonds, pistachios, and hazelnuts). Please check the product ingredients tab or contact us for specific allergy queries.",
+      "Our products may contain or come into contact with common allergens, including wheat/gluten, eggs, milk, soya, peanuts and tree nuts. Please tell us about allergies or dietary requirements before ordering. We take reasonable care, but cannot guarantee an allergen-free environment or absence of cross-contact, so please do not order a product if its ingredients may be unsafe for you.",
   },
   {
     category: "custom",
     question: "How far in advance should I order a custom celebration cake?",
     answer:
-      "For single-tier custom designs, we ask for at least 24 hours notice. For 2-tiered or 3-tiered elaborate wedding and gala bakes, please book 3 to 5 days in advance so our head pastry chef can sculpt and dry all handcrafted elements.",
+      "Customised cakes usually take 3–5 business days after the design, date and payment/deposit are confirmed. Large, themed or special-event orders usually need 5–7 business days or longer, depending on complexity. Please order early for weekends, public holidays and busy celebration periods.",
   },
   {
     category: "payments",
@@ -67,7 +67,7 @@ const FAQ_DATA: FAQItem[] = [
     category: "payments",
     question: "Can I cancel or reschedule my order?",
     answer:
-      "Standard shop orders can be rescheduled or cancelled with a full refund up to 4 hours before the selected delivery time slot. For custom cakes, cancellations are free up to 24 hours prior to baking. See our Cancellation Policy and Refund Policy for full details.",
+      "Please contact us as soon as possible. We ask for at least 24 hours' notice before collection/delivery for standard bakery orders and 72 hours for customised cakes or special-event orders. Where permitted by law we may deduct reasonable costs already incurred for your order and refund the balance; a deposit is not automatically non-refundable. See our Cancellation Policy and Refund Policy for full details.",
   },
 ];
 

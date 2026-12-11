@@ -394,7 +394,7 @@ export default function CustomCakePage() {
 
             <div className="flex items-center gap-2 text-[11px] text-[#8C7A6B]">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Free cancellation up to 24 hours prior to delivery</span>
+              <span>Please give 72 hours&apos; notice to cancel a custom cake</span>
             </div>
           </div>
         </div>

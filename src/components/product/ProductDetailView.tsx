@@ -381,7 +381,7 @@ export function ProductDetailView({ product }: { product: Product }) {
             {pincodeStatus === "valid" && (
               <p className="text-xs font-medium text-emerald-700 flex items-center gap-1.5 pt-1">
                 <Check className="w-4 h-4" />
-                Delivery available! Guaranteed delivery in 2-4 hours.
+                Delivery available! We&apos;ll confirm your delivery date and window with your order.
               </p>
             )}
             {pincodeStatus === "invalid" && (
