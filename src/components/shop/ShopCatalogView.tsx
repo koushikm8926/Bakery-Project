@@ -12,11 +12,14 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react";
-import { PRODUCTS, CATEGORIES, Product } from "@/data/products";
+import { Product } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 
 export function ShopCatalogView() {
+  const { products: PRODUCTS, categories } = useCatalog();
+  const CATEGORIES = [{ id: "all", name: "All Products", count: PRODUCTS.length }, ...categories];
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category") || "all";
   const queryParam = searchParams.get("q") || "";
@@ -75,7 +78,7 @@ export function ShopCatalogView() {
       // Default: popular
       return b.reviewsCount - a.reviewsCount;
     });
-  }, [selectedCategory, queryParam, maxPrice, stockFilter, eggFilter, sortBy]);
+  }, [PRODUCTS, selectedCategory, queryParam, maxPrice, stockFilter, eggFilter, sortBy]);
 
   const clearFilters = () => {
     setSelectedCategory("all");

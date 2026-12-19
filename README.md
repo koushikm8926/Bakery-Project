@@ -32,3 +32,31 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Backend & admin portal
+
+- **Database:** Neon Postgres (Vercel Marketplace). Schema in `db/schema.sql`.
+- **Images:** Vercel Blob (product photos, banners, custom-cake reference photos).
+- **Auth:** Better Auth (email + password), with users and sessions stored in the same database.
+- **Admin portal:** `/admin`, with role-based access:
+  - **Staff:** orders, custom cakes, inventory, customers
+  - **Manager:** staff access plus products, custom-cake pricing, payments, offers and reports
+  - **Admin:** everything, including store settings and team roles
+
+### Setup
+
+```bash
+vercel env pull .env.local        # DATABASE_URL, BLOB_READ_WRITE_TOKEN, BETTER_AUTH_SECRET
+npm run db:setup                  # create tables + seed products, coupons, banner, ingredients, settings
+npm run dev
+```
+
+The first admin: register on the site (`/register`), then run
+
+```bash
+npm run admin:grant -- you@example.com admin
+```
+
+and sign in at `/admin/login`. Admins can then give other people roles from **Settings → Team**.
+
+See `.env.example` for all environment variables.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Cake, Home, ShoppingBag, Search, HelpCircle, Phone } from "lucide-react";
+import { ShopFrame } from "@/components/layout/ShopFrame";
 
 export const metadata: Metadata = {
   title: "Page Not Found | Sandton Bakery",
@@ -15,6 +16,7 @@ const QUICK_LINKS = [
 
 export default function NotFound() {
   return (
+    <ShopFrame>
     <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5E8] to-[#FFFDF9] py-16 md:py-24">
       <div className="max-w-3xl mx-auto px-4 md:px-8 text-center space-y-6">
         <div className="relative inline-flex items-center justify-center">
@@ -91,5 +93,6 @@ export default function NotFound() {
         </p>
       </div>
     </section>
+    </ShopFrame>
   );
 }
