@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -37,7 +37,6 @@ const NAV: { href: string; label: string; icon: typeof LayoutDashboard; permissi
 
 export function AdminSidebar({ user }: { user: { name: string; email: string; role: Role } }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const items = NAV.filter((n) => can(user.role, n.permission));
 
@@ -45,8 +44,8 @@ export function AdminSidebar({ user }: { user: { name: string; email: string; ro
 
   const signOut = async () => {
     await authClient.signOut();
-    router.push("/admin/login");
-    router.refresh();
+    // Full page load: clears portal pages Next.js keeps in memory after navigation.
+    window.location.assign("/admin/login");
   };
 
   const nav = (
