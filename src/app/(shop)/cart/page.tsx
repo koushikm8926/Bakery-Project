@@ -247,7 +247,7 @@ export default function CartPage() {
                 {discount > 0 && (
                   <div className="flex items-center justify-between text-emerald-700 font-medium">
                     <span>Coupon Discount ({couponCode})</span>
-                    <span>-R${discount}</span>
+                    <span>-R{discount}</span>
                   </div>
                 )}
               </div>
