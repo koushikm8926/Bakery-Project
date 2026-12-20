@@ -1,7 +1,10 @@
 import "server-only";
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { FirebaseAuthError } from "firebase-admin/auth";
+import { adminAuth } from "@/lib/firebase-admin";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 import { queryOne } from "@/lib/db";
 import { can, isStaff, type Permission, type Role } from "@/lib/roles";
 
@@ -13,13 +16,31 @@ export type CurrentUser = {
   role: Role;
 };
 
+// Anything else (missing credentials, Firebase unreachable) is a real fault, not a signed-out visitor.
+const SIGNED_OUT = [
+  "auth/argument-error",
+  "auth/invalid-session-cookie",
+  "auth/session-cookie-expired",
+  "auth/session-cookie-revoked",
+  "auth/user-disabled",
+  "auth/user-not-found",
+];
+
 /** The signed-in user, or null. Role is read fresh from the database. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return null;
+  const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!cookie) return null;
+  await connection(); // verifying reads the clock, so never do it in a prerender
+  let uid: string;
+  try {
+    ({ uid } = await adminAuth().verifySessionCookie(cookie, true));
+  } catch (err) {
+    if (err instanceof FirebaseAuthError && SIGNED_OUT.includes(err.code)) return null;
+    throw err;
+  }
   return queryOne<CurrentUser>(
     `select id, name, email, phone, role from "user" where id = $1`,
-    [session.user.id]
+    [uid]
   );
 }
 

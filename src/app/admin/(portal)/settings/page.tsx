@@ -86,7 +86,7 @@ async function Settings() {
         </Card>
 
         <Card title="Password">
-          <PasswordForm />
+          <PasswordForm email={user.email} />
         </Card>
 
         {can(user.role, "team") && (

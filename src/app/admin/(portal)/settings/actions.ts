@@ -3,6 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { checkPermission, getCurrentUser, DENIED } from "@/lib/session";
 import { query, queryOne } from "@/lib/db";
+import { adminAuth } from "@/lib/firebase-admin";
 import { logActivity } from "@/lib/activity";
 import { TAGS } from "@/lib/catalog";
 import { EMAIL_RE, PHONE_RE, int, str } from "@/lib/format";
@@ -79,8 +80,12 @@ export async function setTeamRole(_: ActionResult, form: FormData): Promise<Acti
     if ((admins?.n ?? 0) <= 1) return fail("There must be at least one admin.");
   }
   await query(`update "user" set role = $1, "updatedAt" = now() where id = $2`, [role, target.id]);
-  // Sign them out everywhere so the new role applies immediately
-  await query(`delete from session where "userId" = $1`, [target.id]);
+  // Sign them out everywhere. The new role already applies either way: it's read from the database.
+  try {
+    await adminAuth().revokeRefreshTokens(target.id);
+  } catch (err) {
+    console.error("couldn't end sessions after role change", err);
+  }
   await logActivity(user, `set role to ${role} for`, "user", target.name);
   refresh();
   return ok(`${target.name} is now ${role}.`);

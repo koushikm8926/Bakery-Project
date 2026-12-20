@@ -37,7 +37,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 - **Database:** Neon Postgres (Vercel Marketplace). Schema in `db/schema.sql`.
 - **Images:** Vercel Blob (product photos, banners, custom-cake reference photos).
-- **Auth:** Better Auth (email + password), with users and sessions stored in the same database.
+- **Auth:** Firebase Authentication (email + password, Google). Profiles and roles stay in the `"user"` table, keyed by Firebase uid.
 - **Admin portal:** `/admin`, with role-based access:
   - **Staff:** orders, custom cakes, inventory, customers
   - **Manager:** staff access plus products, custom-cake pricing, payments, offers and reports
@@ -46,7 +46,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ### Setup
 
 ```bash
-vercel env pull .env.local        # DATABASE_URL, BLOB_READ_WRITE_TOKEN, BETTER_AUTH_SECRET
+vercel env pull .env.local        # DATABASE_URL, BLOB_READ_WRITE_TOKEN, then add the Firebase values from .env.example
 npm run db:setup                  # create tables + seed products, coupons, banner, ingredients, settings
 npm run dev
 ```

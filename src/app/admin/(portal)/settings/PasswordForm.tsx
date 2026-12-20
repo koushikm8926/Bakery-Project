@@ -6,7 +6,7 @@ import { FormMessage } from "@/components/admin/forms";
 import { btnSecondary, inputCls, labelCls } from "@/components/admin/ui";
 import type { ActionResult } from "@/lib/admin/result";
 
-export function PasswordForm() {
+export function PasswordForm({ email }: { email: string }) {
   const [state, setState] = useState<ActionResult>(null);
   const [pending, setPending] = useState(false);
 
@@ -19,12 +19,12 @@ export function PasswordForm() {
     if (next !== data.get("confirm")) return setState({ ok: false, message: "The new passwords don't match." });
     setPending(true);
     const { error } = await authClient.changePassword({
+      email,
       currentPassword: String(data.get("current")),
       newPassword: next,
-      revokeOtherSessions: true,
     });
     setPending(false);
-    if (error) return setState({ ok: false, message: error.message || "Couldn't change the password." });
+    if (error) return setState({ ok: false, message: error.status === 401 ? "Your current password is incorrect." : error.message });
     form.reset();
     setState({ ok: true, message: "Password changed. Other devices have been signed out." });
   };

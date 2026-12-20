@@ -40,16 +40,29 @@ export default function LoginPage() {
     });
     setLoading(false);
     if (error) {
-      setErrorMessage(
-        error.status === 429
-          ? "Too many attempts. Please wait a minute and try again."
-          : "Incorrect email or password."
-      );
+      setErrorMessage(error.message);
       return;
     }
-    showToast(`Welcome back, ${data?.user.name.split(" ")[0] ?? "friend"}!`);
+    finishSignIn(data?.user.name);
+  };
+
+  const finishSignIn = (name?: string) => {
+    showToast(`Welcome back, ${name?.split(" ")[0] ?? "friend"}!`);
     router.push("/account");
     router.refresh();
+  };
+
+  const handleGoogle = async () => {
+    setLoading(true);
+    setErrorMessage("");
+    const { data, error } = await authClient.signIn.google({ rememberMe });
+    setLoading(false);
+    if (error) {
+      // status 0: the visitor closed the Google window
+      if (error.status) setErrorMessage(error.message);
+      return;
+    }
+    finishSignIn(data?.user.name);
   };
 
   return (
@@ -234,7 +247,8 @@ export default function LoginPage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => router.push("/account")}
+                onClick={handleGoogle}
+                disabled={loading}
                 className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-[#EADBCE] bg-white hover:bg-[#FAF5EE] text-xs font-semibold text-[#2B170B] transition-colors"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">

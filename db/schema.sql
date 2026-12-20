@@ -2,7 +2,9 @@
 -- Idempotent: safe to run repeatedly with `npm run db:setup`.
 
 -- ---------------------------------------------------------------------
--- Authentication (Better Auth core tables + bakery fields on "user")
+-- Accounts. Firebase Authentication handles sign-in; "user".id is the Firebase uid.
+-- session, account, verification and "rateLimit" are left from the previous
+-- auth library; account holds the password hashes scripts/firebase-import-users.mjs reads.
 -- ---------------------------------------------------------------------
 create table if not exists "user" (
   id              text primary key,
