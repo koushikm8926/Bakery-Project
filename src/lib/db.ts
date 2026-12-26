@@ -11,6 +11,8 @@ export function getPool(): Pool {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL is not set");
     pool = new Pool({ connectionString, max: 5 });
+    // An idle connection dropped by the database must not crash the server.
+    pool.on("error", (err) => console.error("Idle database connection failed", err));
     attachDatabasePool(pool);
   }
   return pool;

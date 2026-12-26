@@ -68,4 +68,19 @@ and sign in at `/admin/login`. Admins can then give other people roles from **Se
 
 Refunds are made in the Payfast dashboard, then recorded on the order in the admin portal.
 
+### Deploying to AWS (Amplify Hosting)
+
+The app settings are in `amplify.jsonc`; the region is `us-east-1`, next to the database. Environment variables are
+set with the CLI and take effect on the next deployment:
+
+```bash
+aws amplifygen3 var upload .env.aws -e production --region us-east-1 \
+  --secrets DATABASE_URL,BLOB_READ_WRITE_TOKEN,FIREBASE_PRIVATE_KEY,PAYFAST_MERCHANT_KEY,PAYFAST_PASSPHRASE
+aws amplifygen3 deploy -e production --region us-east-1
+```
+
+`APP_URL` must be the site's public https address, or card payments stay off. Add the same domain to Firebase's
+authorized domains. The database (Neon) and images (Vercel Blob) are still managed through the Vercel project, so
+don't delete it.
+
 See `.env.example` for all environment variables.

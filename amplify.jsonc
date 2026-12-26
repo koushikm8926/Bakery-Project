@@ -1,0 +1,9 @@
+{
+  // AWS Amplify Hosting. Environment variables are not kept here: see "Deploying to AWS" in README.md.
+  "name": "sandton-bakery",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}

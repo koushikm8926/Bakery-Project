@@ -8,7 +8,7 @@ import { BlockList, isIPv4 } from "node:net";
 /** Payfast doesn't process payments below R5. */
 export const PAYFAST_MIN_RAND = 5;
 
-type Config = { host: string; merchantId: string; merchantKey: string; passphrase: string };
+type Config = { host: string; site: string; merchantId: string; merchantKey: string; passphrase: string };
 
 /** Null when card payments aren't set up on this deployment. */
 export function payfastConfig(): Config | null {
@@ -18,27 +18,36 @@ export function payfastConfig(): Config | null {
   // Required: without a passphrase anyone could forge a valid signature.
   const passphrase = process.env.PAYFAST_PASSPHRASE?.trim();
   if ((mode !== "sandbox" && mode !== "live") || !merchantId || !merchantKey || !passphrase) return null;
-  // Sandbox payments are free, so they must never pay for real orders.
-  if (mode === "sandbox" && process.env.VERCEL_ENV === "production") {
+  // Sandbox payments are free, so they must never pay for real orders. Only
+  // local development and Vercel previews may use the sandbox.
+  if (mode === "sandbox" && process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview") {
     console.error("Payfast is in sandbox mode on the production site; card payments are disabled.");
+    return null;
+  }
+  const site = siteUrl();
+  if (!site) {
+    // Without it Payfast couldn't tell us about payments customers have made.
+    console.error("APP_URL must be set to the site's public https address; card payments are disabled.");
     return null;
   }
   return {
     host: mode === "live" ? "www.payfast.co.za" : "sandbox.payfast.co.za",
+    site,
     merchantId,
     merchantKey,
     passphrase,
   };
 }
 
-/** Public address of this deployment. Never taken from request headers, which can be spoofed. */
-function siteUrl(): string {
+/** Public address of this deployment, or null if unknown. Never taken from request headers, which can be spoofed. */
+function siteUrl(): string | null {
   const vercelHost =
     process.env.VERCEL_ENV === "production"
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL
       : process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
-  const url = process.env.APP_URL?.trim() || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
-  return url.replace(/\/+$/, "");
+  const url = process.env.APP_URL?.trim() || (vercelHost ? `https://${vercelHost}` : "");
+  if (process.env.NODE_ENV !== "production") return (url || "http://localhost:3000").replace(/\/+$/, "");
+  return url.startsWith("https://") ? url.replace(/\/+$/, "") : null;
 }
 
 /** Matches PHP's urlencode(), which Payfast uses: upper-case hex, spaces as "+". */
@@ -99,7 +108,7 @@ export function createPayfastPayment(order: {
   const path = paymentPath(order.code);
   if (!config || !path || order.total < PAYFAST_MIN_RAND) return null;
 
-  const site = siteUrl();
+  const { site } = config;
   const ref = order.code.replace(/^#/, "");
   const [first, ...rest] = order.customerName.trim().split(/\s+/);
   // Payfast checks the signature in exactly this order. Blank values are left out.
@@ -168,7 +177,8 @@ export async function verifyNotification(body: string, sourceIp: string | null):
 
   if (data.get("merchant_id") !== config.merchantId) return { ok: false, reason: "merchant" };
 
-  // Only Vercel's own header is trustworthy; there is no equivalent in local development.
+  // Only Vercel's own header is trustworthy. On other hosts this check is skipped, and the
+  // secret passphrase, the amount check and Payfast's own confirmation below have to do.
   if (process.env.VERCEL && !(await isPayfastIp(sourceIp ?? ""))) return { ok: false, reason: "source_ip" };
 
   const res = await fetch(`https://${config.host}/eng/query/validate`, {
