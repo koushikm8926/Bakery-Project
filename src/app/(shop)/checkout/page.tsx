@@ -24,6 +24,7 @@ import { useCatalog } from "@/context/CatalogContext";
 import { placeOrder, type PlacedOrder } from "@/app/actions/shop";
 import { authClient } from "@/lib/auth-client";
 import { formatDate, isoDay } from "@/lib/format";
+import { PayfastForm } from "@/components/payment/PayfastForm";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 import { hasEggChoice } from "@/data/products";
 import { EggPreferenceToggle } from "@/components/cart/EggPreferenceToggle";
@@ -114,6 +115,22 @@ export default function CheckoutPage() {
           role="status"
           aria-label="Loading checkout"
         />
+      </div>
+    );
+  }
+
+  // Card orders are saved first, then paid for on Payfast.
+  if (placedOrder?.payment) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
+        <div className="max-w-md w-full text-center bg-white rounded-3xl border border-[#F0E5D8] shadow-sm p-8 space-y-4">
+          <h1 className="font-serif text-2xl font-bold text-[#2B170B]">Taking you to Payfast…</h1>
+          <p className="text-sm text-[#5C4535]" role="status">
+            Order <strong>{placedOrder.code}</strong> is saved. If the payment page doesn&apos;t open, use the button
+            below.
+          </p>
+          <PayfastForm payment={placedOrder.payment} label={`Pay R${placedOrder.total}`} auto />
+        </div>
       </div>
     );
   }
@@ -355,7 +372,7 @@ export default function CheckoutPage() {
                 {([
                   { id: "cod", title: "Cash on Delivery", desc: "Pay in cash or by card when your order arrives", Icon: Wallet },
                   { id: "eft", title: "EFT / Bank Transfer", desc: "We'll send our banking details with your order confirmation", Icon: Building },
-                  { id: "online", title: "Card Payment", desc: "We'll send you a secure payment link to complete payment", Icon: Smartphone },
+                  { id: "online", title: "Card Payment", desc: "Pay now by card on Payfast's secure page", Icon: Smartphone },
                 ] as const).map(({ id, title, desc, Icon }) => (
                   <label
                     key={id}

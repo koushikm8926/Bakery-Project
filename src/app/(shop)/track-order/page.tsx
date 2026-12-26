@@ -239,6 +239,11 @@ function TrackOrderView() {
                   <p>
                     Total: <strong className="text-[#8B1E2D]">{formatRand(order.total)}</strong>
                   </p>
+                  {order.payPath && (
+                    <Link href={order.payPath} className="inline-block font-bold text-[#8B1E2D] hover:underline">
+                      Pay now
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

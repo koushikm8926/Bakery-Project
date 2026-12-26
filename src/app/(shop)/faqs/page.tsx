@@ -61,7 +61,7 @@ const FAQ_DATA: FAQItem[] = [
     category: "payments",
     question: "What payment methods do you accept?",
     answer:
-      "You can pay Cash on Delivery (cash or card when your order arrives), by EFT / bank transfer, or by credit or debit card through a secure payment link we send you. All online transactions are SSL encrypted.",
+      "You can pay Cash on Delivery (cash or card when your order arrives), by EFT / bank transfer, or by credit or debit card on Payfast's secure payment page at checkout. All online transactions are SSL encrypted.",
   },
   {
     category: "payments",

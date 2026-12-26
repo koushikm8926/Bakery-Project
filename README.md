@@ -59,4 +59,13 @@ npm run admin:grant -- you@example.com admin
 
 and sign in at `/admin/login`. Admins can then give other people roles from **Settings → Team**.
 
+### Card payments (Payfast)
+
+1. Set the `PAYFAST_*` variables (and `APP_URL` outside Vercel) from `.env.example`.
+2. An order is marked paid only by Payfast's notification to `/api/payfast/notify`, so that address must be
+   reachable from the internet: use a tunnel locally, and make sure Vercel Deployment Protection doesn't block it.
+3. Sandbox mode is refused on the production site, because sandbox payments are free. Use `PAYFAST_MODE=live` there.
+
+Refunds are made in the Payfast dashboard, then recorded on the order in the admin portal.
+
 See `.env.example` for all environment variables.

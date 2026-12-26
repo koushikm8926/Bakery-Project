@@ -22,7 +22,7 @@ export default function OrderPage(props: Props) {
   );
 }
 
-const PAYMENT_LABELS: Record<string, string> = { cod: "Cash on delivery", eft: "EFT / bank transfer", online: "Card (payment link)" };
+const PAYMENT_LABELS: Record<string, string> = { cod: "Cash on delivery", eft: "EFT / bank transfer", online: "Card (Payfast)" };
 
 async function OrderDetail({ params }: Props) {
   const user = await requirePermission("orders");

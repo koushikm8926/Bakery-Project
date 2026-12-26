@@ -5,6 +5,9 @@ import { query, queryOne, transaction } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { getStoreSettings, deliveryChargeFor, type ProductRow } from "@/lib/catalog";
 import { logActivity } from "@/lib/activity";
+import {
+  createPayfastPayment, payfastConfig, paymentPath, PAYFAST_MIN_RAND, type PayfastPayment,
+} from "@/lib/payfast";
 import { EMAIL_RE, PHONE_RE, isoDay, couponDiscount } from "@/lib/format";
 
 // ---------------------------------------------------------------------------
@@ -70,6 +73,7 @@ export type PlacedOrder = {
   address: string;
   paymentMethod: string;
   createdAt: string;
+  payment: PayfastPayment | null; // set when the customer must now pay on Payfast
 };
 
 const randomCode = (prefix: string, digits: number) =>
@@ -90,6 +94,9 @@ export async function placeOrder(
   if (address.length < 10) return { ok: false, error: "Please enter your full delivery address." };
   if (!["cod", "online", "eft"].includes(input.paymentMethod)) {
     return { ok: false, error: "Choose a payment method." };
+  }
+  if (input.paymentMethod === "online" && !payfastConfig()) {
+    return { ok: false, error: "Card payments aren't available right now. Please choose another payment method." };
   }
 
   const settings = await getStoreSettings();
@@ -145,6 +152,9 @@ export async function placeOrder(
     couponCode = res.coupon.code;
   }
   const total = Math.max(0, subtotal + deliveryCharge - discount);
+  if (input.paymentMethod === "online" && total < PAYFAST_MIN_RAND) {
+    return { ok: false, error: `Card payments start at R${PAYFAST_MIN_RAND}. Please choose another payment method.` };
+  }
   const user = await getCurrentUser().catch(() => null);
 
   try {
@@ -197,6 +207,10 @@ export async function placeOrder(
         address,
         paymentMethod: input.paymentMethod,
         createdAt: String(order.created_at),
+        payment:
+          input.paymentMethod === "online"
+            ? createPayfastPayment({ code: order.code, total, customerName: name, customerEmail: email })
+            : null,
       },
     };
   } catch (err) {
@@ -223,11 +237,12 @@ export type OrderSummary = {
   deliverySlot: string;
   address: string;
   createdAt: string;
+  payPath: string | null; // where to pay, for unpaid card orders
   items: { name: string; image: string | null; size: string | null; isEggless: boolean; quantity: number; unitPrice: number }[];
 };
 
 async function loadOrders(where: string, params: unknown[]): Promise<OrderSummary[]> {
-  return query<OrderSummary>(
+  const orders = await query<Omit<OrderSummary, "payPath">>(
     `select o.code, o.status, o.payment_status as "paymentStatus", o.payment_method as "paymentMethod",
             o.total, o.delivery_date::text as "deliveryDate", o.delivery_slot as "deliverySlot",
             o.address, o.created_at::text as "createdAt",
@@ -240,6 +255,13 @@ async function loadOrders(where: string, params: unknown[]): Promise<OrderSummar
       group by o.id order by o.created_at desc limit 50`,
     params
   );
+  return orders.map((o) => ({
+    ...o,
+    payPath:
+      o.paymentMethod === "online" && o.paymentStatus === "unpaid" && o.status !== "cancelled"
+        ? paymentPath(o.code)
+        : null,
+  }));
 }
 
 /** Public lookup: needs both the order number and the email used at checkout. */

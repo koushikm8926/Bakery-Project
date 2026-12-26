@@ -197,6 +197,9 @@ create table if not exists payments (
   check (num_nonnulls(order_id, custom_order_id) = 1)
 );
 create index if not exists payments_created_idx on payments (created_at desc);
+-- Payfast's own payment id. Unique, so a repeated notification is recorded once.
+alter table payments add column if not exists payfast_payment_id text;
+create unique index if not exists payments_payfast_idx on payments (payfast_payment_id);
 
 -- ---------------------------------------------------------------------
 -- Inventory

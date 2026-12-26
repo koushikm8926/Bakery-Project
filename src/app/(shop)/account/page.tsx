@@ -432,6 +432,11 @@ export default function AccountPage() {
                         {formatDate(o.deliveryDate)} ({o.deliverySlot}) &bull; {humanize(o.status)} &bull; Payment{" "}
                         {humanize(o.paymentStatus).toLowerCase()}
                       </p>
+                      {o.payPath && (
+                        <Link href={o.payPath} className="inline-block text-xs font-bold text-[#8B1E2D] hover:underline">
+                          Pay now
+                        </Link>
+                      )}
                     </div>
                   ))}
                 </div>
