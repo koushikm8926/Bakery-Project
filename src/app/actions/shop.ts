@@ -60,7 +60,7 @@ export type CheckoutInput = {
   customer: { name: string; email: string; phone: string; address: string };
   deliveryDate: string; // YYYY-MM-DD
   deliverySlot: string;
-  paymentMethod: "cod" | "online" | "eft";
+  paymentMethod: "cod" | "online";
   couponCode?: string;
   notes?: string;
 };
@@ -92,7 +92,7 @@ export async function placeOrder(
   if (!EMAIL_RE.test(email)) return { ok: false, error: "Please enter a valid email address." };
   if (!PHONE_RE.test(phone)) return { ok: false, error: "Please enter a valid phone number." };
   if (address.length < 10) return { ok: false, error: "Please enter your full delivery address." };
-  if (!["cod", "online", "eft"].includes(input.paymentMethod)) {
+  if (!["cod", "online"].includes(input.paymentMethod)) {
     return { ok: false, error: "Choose a payment method." };
   }
   if (input.paymentMethod === "online" && !payfastConfig()) {

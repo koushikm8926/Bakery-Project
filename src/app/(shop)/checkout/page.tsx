@@ -7,7 +7,6 @@ import {
   Calendar,
   Clock,
   CreditCard,
-  Building,
   Wallet,
   Smartphone,
   Lock,
@@ -72,7 +71,7 @@ export default function CheckoutPage() {
   const [deliverySlot, setDeliverySlot] = useState(timeSlots[0] ?? "");
 
   // Payment method
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "eft" | "online">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
 
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -371,7 +370,6 @@ export default function CheckoutPage() {
               <div className="space-y-3">
                 {([
                   { id: "cod", title: "Cash on Delivery", desc: "Pay in cash or by card when your order arrives", Icon: Wallet },
-                  { id: "eft", title: "EFT / Bank Transfer", desc: "We'll send our banking details with your order confirmation", Icon: Building },
                   { id: "online", title: "Card Payment", desc: "Pay now by card on Payfast's secure page", Icon: Smartphone },
                 ] as const).map(({ id, title, desc, Icon }) => (
                   <label
