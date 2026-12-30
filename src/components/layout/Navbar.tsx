@@ -1,16 +1,70 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, User, Heart, ShoppingBag, Menu, X, ChevronDown } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { useCart } from "@/context/CartContext";
 import { useCatalog } from "@/context/CatalogContext";
 
+const NAV_LINKS = [
+  { name: "Home", href: "/" },
+  { name: "Shop", href: "/shop" },
+  { name: "Cakes", href: "/shop?category=cakes" },
+  { name: "Pastries", href: "/shop?category=pastries" },
+  { name: "Custom Cakes", href: "/custom-cake" },
+  { name: "Track Order", href: "/track-order" },
+  { name: "About Us", href: "/about" },
+  { name: "FAQs", href: "/faqs" },
+  { name: "Contact", href: "/contact" },
+];
+
+const [SHOP_PATH, CATEGORY_PREFIX] = ["/shop", "/shop?category="];
+
+/** `category` is undefined until the URL's query string is known. */
+function isActiveLink(href: string, pathname: string, category: string | null | undefined) {
+  if (href.startsWith(CATEGORY_PREFIX)) {
+    return pathname === SHOP_PATH && href === `${CATEGORY_PREFIX}${category}`;
+  }
+  if (href === SHOP_PATH) {
+    // Categories without their own menu link, e.g. cookies, count as "Shop".
+    return (
+      pathname === SHOP_PATH &&
+      category !== undefined &&
+      !NAV_LINKS.some((l) => l.href === `${CATEGORY_PREFIX}${category}`)
+    );
+  }
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+function DesktopLinks({ category }: { category?: string | null }) {
+  const pathname = usePathname();
+  return NAV_LINKS.map((link) => {
+    const isActive = isActiveLink(link.href, pathname, category);
+    return (
+      <Link
+        key={link.name}
+        href={link.href}
+        aria-current={isActive ? "page" : undefined}
+        className={`text-[13px] font-medium transition-colors relative py-0.5 ${
+          isActive
+            ? "text-[#8B1E2D] font-bold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#8B1E2D]"
+            : "text-[#4A2D1B] hover:text-[#C2410C]"
+        }`}
+      >
+        {link.name}
+      </Link>
+    );
+  });
+}
+
+function DesktopLinksWithCategory() {
+  return <DesktopLinks category={useSearchParams().get("category")} />;
+}
+
 export function Navbar() {
   const router = useRouter();
-  const pathname = usePathname();
   const { cartCount, wishlist } = useCart();
 
   const { products: PRODUCTS } = useCatalog();
@@ -32,18 +86,6 @@ export function Navbar() {
       setIsSearchFocused(false);
     }
   };
-
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Shop", href: "/shop" },
-    { name: "Cakes", href: "/shop?category=cakes" },
-    { name: "Pastries", href: "/shop?category=pastries" },
-    { name: "Custom Cakes", href: "/custom-cake" },
-    { name: "Track Order", href: "/track-order" },
-    { name: "About Us", href: "/about" },
-    { name: "FAQs", href: "/faqs" },
-    { name: "Contact", href: "/contact" },
-  ];
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#F0E5D8] transition-all">
@@ -164,25 +206,10 @@ export function Navbar() {
       {/* Primary Navigation Bar (Desktop) */}
       <nav className="hidden md:block bg-[#FAF6EE] border-t border-[#F0E5D8]">
         <div className="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-center gap-8 py-2.5">
-          {navLinks.map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href.split("?")[0]) && link.href !== "/";
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`text-[13px] font-medium transition-colors relative py-0.5 ${
-                  isActive
-                    ? "text-[#8B1E2D] font-bold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-[#8B1E2D]"
-                    : "text-[#4A2D1B] hover:text-[#C2410C]"
-                }`}
-              >
-                {link.name}
-              </Link>
-            );
-          })}
+          {/* Reading the query string needs Suspense; only the highlight waits for it. */}
+          <Suspense fallback={<DesktopLinks />}>
+            <DesktopLinksWithCategory />
+          </Suspense>
         </div>
       </nav>
 
@@ -206,7 +233,7 @@ export function Navbar() {
           </form>
 
           <div className="grid grid-cols-2 gap-2 pt-2">
-            {navLinks.map((link) => (
+            {NAV_LINKS.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
