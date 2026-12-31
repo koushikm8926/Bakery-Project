@@ -17,6 +17,7 @@ import { useCart } from "@/context/CartContext";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { submitCustomCake } from "@/app/actions/shop";
+import { EGG_SURCHARGE_PERCENT, withEggSurcharge } from "@/data/products";
 import { authClient } from "@/lib/auth-client";
 
 export default function CustomCakePage() {
@@ -55,7 +56,7 @@ export default function CustomCakePage() {
     if (tiers === "3-Tiered Grand Gala") base += 1800;
     if (weight.includes("2 kg")) base += 500;
     if (weight.includes("3 kg")) base += 1100;
-    return base;
+    return withEggSurcharge(base, eggless);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -244,7 +245,7 @@ export default function CustomCakePage() {
                       🌱 Bake 100% Eggless (Vegetarian)?
                     </span>
                     <span className="text-[10px] text-[#8C7A6B]">
-                      Ultra-soft moist crumb crafted with organic dairy and pure vanilla
+                      Ultra-soft moist crumb crafted with organic dairy and pure vanilla. With egg costs {EGG_SURCHARGE_PERCENT}% more.
                     </span>
                   </div>
                   <input

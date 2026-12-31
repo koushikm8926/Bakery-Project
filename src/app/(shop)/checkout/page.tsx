@@ -25,7 +25,7 @@ import { authClient } from "@/lib/auth-client";
 import { formatDate, isoDay } from "@/lib/format";
 import { PayfastForm } from "@/components/payment/PayfastForm";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
-import { hasEggChoice } from "@/data/products";
+import { EGG_SURCHARGE_PERCENT, hasEggChoice, unitPrice } from "@/data/products";
 import { EggPreferenceToggle } from "@/components/cart/EggPreferenceToggle";
 import { VisaBadge, MastercardBadge } from "@/components/ui/BrandIcons";
 
@@ -43,7 +43,7 @@ export default function CheckoutPage() {
     isHydrated,
   } = useCart();
 
-  const { settings } = useCatalog();
+  const { products, settings } = useCatalog();
   const { data: session } = authClient.useSession();
 
   // Contact & address
@@ -415,17 +415,18 @@ export default function CheckoutPage() {
 
             {cart.some((item) => hasEggChoice(item.product)) && (
               <p className="text-[11px] text-[#5C4535] bg-[#FFF6E5] border border-[#FDE68A] rounded-xl px-3 py-2">
-                Our cakes can be baked Veg (eggless) or Non-Veg (with egg). Pick one for each cake before you pay.
+                Our cakes can be baked Veg (eggless) or Non-Veg (with egg). Pick one for each cake before you pay. Non-Veg costs {EGG_SURCHARGE_PERCENT}% more.
               </p>
             )}
 
             {/* Selected Items Previews */}
             <div className="space-y-3 divide-y divide-[#F5EDE3] max-h-80 overflow-y-auto pr-1">
               {cart.map((item) => {
-                let multiplier = 1;
-                if (item.weight === "1kg") multiplier = 1.35;
-                if (item.weight === "2kg") multiplier = 2.4;
-                const unitPrice = Math.round(item.product.price * multiplier);
+                const itemUnitPrice = unitPrice(
+                  products.find((p) => p.id === item.product.id) ?? item.product,
+                  item.weight,
+                  item.isEggless
+                );
 
                 return (
                   <div key={item.id} className="pt-3 first:pt-0 space-y-2">
@@ -444,7 +445,7 @@ export default function CheckoutPage() {
                         </p>
                       </div>
                       <span className="text-xs font-bold text-[#2B170B]">
-                        R{unitPrice * item.quantity}
+                        R{itemUnitPrice * item.quantity}
                       </span>
                     </div>
                     {hasEggChoice(item.product) && (

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Heart, ShoppingBag, Star } from "lucide-react";
-import { Product } from "@/data/products";
+import { Product, unitPrice, wasPrice } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 
 interface ProductCardProps {
@@ -115,11 +115,11 @@ export function ProductCard({ product, showBadge }: ProductCardProps) {
           <div className="flex items-baseline justify-between">
             <div className="flex items-baseline gap-1.5">
               <span className="text-base font-bold text-[#2B170B]">
-                R{product.price}
+                R{unitPrice(product)}
               </span>
               {product.originalPrice && (
                 <span className="text-xs text-[#9E8B7C] line-through">
-                  R{product.originalPrice}
+                  R{wasPrice(product)}
                 </span>
               )}
             </div>

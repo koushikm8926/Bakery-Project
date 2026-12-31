@@ -17,6 +17,7 @@ import {
   Wheat,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { unitPrice } from "@/data/products";
 import { useCatalog } from "@/context/CatalogContext";
 import { authClient } from "@/lib/auth-client";
 import { getMyOrders, type OrderSummary } from "@/app/actions/shop";
@@ -371,7 +372,7 @@ export default function AccountPage() {
                         <h4 className="font-serif text-xs font-bold text-[#2B170B] truncate">
                           {p.name}
                         </h4>
-                        <p className="text-xs font-bold text-[#8B1E2D]">R{p.price}</p>
+                        <p className="text-xs font-bold text-[#8B1E2D]">R{unitPrice(p)}</p>
                         <div className="flex gap-2">
                           <button
                             onClick={() => addToCart(p, 1)}

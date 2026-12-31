@@ -46,10 +46,23 @@ export function hasEggChoice(product: Product): boolean {
   return product.eggOption ?? product.category === 'cakes';
 }
 
-// Price for one unit of a product in the chosen size.
-export function unitPrice(product: Product, size?: string): number {
+// Anything baked with egg costs this much more than its listed (eggless) price.
+export const EGG_SURCHARGE_PERCENT = 20;
+
+export function withEggSurcharge(price: number, isEggless: boolean): number {
+  return isEggless ? price : Math.round((price * (100 + EGG_SURCHARGE_PERCENT)) / 100);
+}
+
+// Price for one unit of a product in the chosen size, including the egg
+// surcharge. The egg choice only counts where the product offers one.
+export function unitPrice(product: Product, size?: string, isEggless: boolean = product.isEggless): number {
   const match = product.sizes?.find((s) => s.label === size);
-  return match ? match.price : product.price;
+  return withEggSurcharge(match ? match.price : product.price, hasEggChoice(product) ? isEggless : product.isEggless);
+}
+
+// The crossed-out "was" price, with the same surcharge as the price beside it.
+export function wasPrice(product: Product): number | undefined {
+  return product.originalPrice && withEggSurcharge(product.originalPrice, product.isEggless);
 }
 
 export const CATEGORIES = [

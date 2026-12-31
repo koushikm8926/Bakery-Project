@@ -6,6 +6,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, User, Heart, ShoppingBag, Menu, X, ChevronDown } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { useCart } from "@/context/CartContext";
+import { unitPrice } from "@/data/products";
 import { useCatalog } from "@/context/CatalogContext";
 
 const NAV_LINKS = [
@@ -136,7 +137,7 @@ export function Navbar() {
                     <p className="text-[11px] text-[#8C7A6B] capitalize">{item.category}</p>
                   </div>
                   <span className="text-[13px] font-bold text-[#8B1E2D]">
-                    R{item.price}
+                    R{unitPrice(item)}
                   </span>
                 </Link>
               ))}

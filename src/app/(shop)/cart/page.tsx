@@ -119,7 +119,8 @@ export default function CartPage() {
                 {cart.map((item) => {
                   const itemUnitPrice = unitPrice(
                     products.find((p) => p.id === item.product.id) ?? item.product,
-                    item.weight
+                    item.weight,
+                    item.isEggless
                   );
                   const itemTotalPrice = itemUnitPrice * item.quantity;
 
@@ -383,7 +384,7 @@ export default function CartPage() {
                       {p.name}
                     </h4>
                   </Link>
-                  <p className="text-xs font-bold text-[#8B1E2D]">R{p.price}</p>
+                  <p className="text-xs font-bold text-[#8B1E2D]">R{unitPrice(p)}</p>
                   <button
                     onClick={() => addToCart(p, 1)}
                     className="w-full bg-[#FAF5EE] hover:bg-[#3A1407] text-[#2B170B] hover:text-white text-[11px] font-bold py-1.5 rounded-lg border border-[#EADBCE] transition-all"

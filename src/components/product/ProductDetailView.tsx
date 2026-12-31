@@ -18,7 +18,7 @@ import {
   Award,
   ArrowRight,
 } from "lucide-react";
-import { Product, unitPrice } from "@/data/products";
+import { EGG_SURCHARGE_PERCENT, Product, hasEggChoice, unitPrice } from "@/data/products";
 import { useCatalog } from "@/context/CatalogContext";
 import { useCart } from "@/context/CartContext";
 
@@ -48,8 +48,8 @@ export function ProductDetailView({ product }: { product: Product }) {
   const isFavorite = isInWishlist(product.id);
   const { products: catalogProducts } = useCatalog();
 
-  // Dynamic price calculation based on weight
-  const calculatedPrice = unitPrice(product, selectedWeight);
+  // Dynamic price calculation based on weight and egg choice
+  const calculatedPrice = unitPrice(product, selectedWeight, isEggless);
   // Scale the "was" price by the same ratio as the chosen size
   const calculatedOriginalPrice = product.originalPrice
     ? Math.round(product.originalPrice * (calculatedPrice / product.price))
@@ -280,34 +280,36 @@ export function ProductDetailView({ product }: { product: Product }) {
             </div>
           )}
 
-          {/* Egg Preference */}
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-[#2B170B] uppercase tracking-wider block">
-              Egg Preference
-            </label>
-            <div className="flex items-center gap-4">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-[#2B170B]">
-                <input
-                  type="radio"
-                  name="eggPreference"
-                  checked={!isEggless}
-                  onChange={() => setIsEggless(false)}
-                  className="accent-[#C2410C] w-4 h-4 cursor-pointer"
-                />
-                <span>With Egg</span>
+          {/* Egg Preference, only where the product offers a choice */}
+          {hasEggChoice(product) && (
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-[#2B170B] uppercase tracking-wider block">
+                Egg Preference
               </label>
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-emerald-800">
-                <input
-                  type="radio"
-                  name="eggPreference"
-                  checked={isEggless}
-                  onChange={() => setIsEggless(true)}
-                  className="accent-emerald-600 w-4 h-4 cursor-pointer"
-                />
-                <span className="font-semibold">Eggless (100% Veg)</span>
-              </label>
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-[#2B170B]">
+                  <input
+                    type="radio"
+                    name="eggPreference"
+                    checked={!isEggless}
+                    onChange={() => setIsEggless(false)}
+                    className="accent-[#C2410C] w-4 h-4 cursor-pointer"
+                  />
+                  <span>With Egg (+{EGG_SURCHARGE_PERCENT}%)</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-emerald-800">
+                  <input
+                    type="radio"
+                    name="eggPreference"
+                    checked={isEggless}
+                    onChange={() => setIsEggless(true)}
+                    className="accent-emerald-600 w-4 h-4 cursor-pointer"
+                  />
+                  <span className="font-semibold">Eggless (100% Veg)</span>
+                </label>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Quantity Counter & Action Buttons */}
           <div className="space-y-4 pt-2">
@@ -607,7 +609,7 @@ export function ProductDetailView({ product }: { product: Product }) {
                       {p.name}
                     </h4>
                   </Link>
-                  <p className="text-xs font-bold text-[#8B1E2D]">R{p.price}</p>
+                  <p className="text-xs font-bold text-[#8B1E2D]">R{unitPrice(p)}</p>
                   <button
                     onClick={() => addToCart(p, 1)}
                     className="w-full bg-[#3A1407] hover:bg-[#250D04] text-white text-[11px] font-bold py-1.5 rounded-lg transition-colors"

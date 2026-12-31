@@ -8,6 +8,7 @@ import { logActivity } from "@/lib/activity";
 import {
   createPayfastPayment, payfastConfig, paymentPath, PAYFAST_MIN_RAND, type PayfastPayment,
 } from "@/lib/payfast";
+import { withEggSurcharge } from "@/data/products";
 import { EMAIL_RE, PHONE_RE, isoDay, couponDiscount } from "@/lib/format";
 
 // ---------------------------------------------------------------------------
@@ -131,12 +132,13 @@ export async function placeOrder(
       unit = s.price;
       size = s.label;
     }
+    const isEggless = p.egg_option ? !!item.isEggless : p.is_eggless;
     lines.push({
       product: p,
       size,
       qty,
-      unit,
-      isEggless: p.egg_option ? !!item.isEggless : p.is_eggless,
+      unit: withEggSurcharge(unit, isEggless),
+      isEggless,
     });
   }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { EGG_SURCHARGE_PERCENT } from "@/data/products";
 import React, { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/admin/forms";
@@ -63,6 +64,9 @@ export function ProductForm({ product, categories, action }: Props) {
 
         <Card title="Sizes & pricing">
           <div className="space-y-3">
+            <p className="text-xs text-[#8C7A6B]">
+              Enter eggless prices. The shop adds {EGG_SURCHARGE_PERCENT}% automatically to anything made with egg.
+            </p>
             {sizes.length === 0 && (
               <Field label="Price (R)" hint="Single price. Add sizes below for weight or pack options.">
                 <input name="price" type="number" min={0} step={1} defaultValue={product?.price} className={`${inputCls} max-w-40`} />

@@ -169,7 +169,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const cartSubtotal = cart.reduce(
-    (total, item) => total + unitPrice(live(item.product), item.weight) * item.quantity,
+    (total, item) => total + unitPrice(live(item.product), item.weight, item.isEggless) * item.quantity,
     0
   );
 

@@ -12,7 +12,7 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react";
-import { Product } from "@/data/products";
+import { Product, unitPrice } from "@/data/products";
 import { useCatalog } from "@/context/CatalogContext";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
@@ -56,7 +56,7 @@ export function ShopCatalogView() {
         return false;
       }
       // Price filter
-      if (item.price > maxPrice) {
+      if (unitPrice(item) > maxPrice) {
         return false;
       }
       // Stock filter
@@ -72,8 +72,8 @@ export function ShopCatalogView() {
       }
       return true;
     }).sort((a, b) => {
-      if (sortBy === "priceLow") return a.price - b.price;
-      if (sortBy === "priceHigh") return b.price - a.price;
+      if (sortBy === "priceLow") return unitPrice(a) - unitPrice(b);
+      if (sortBy === "priceHigh") return unitPrice(b) - unitPrice(a);
       if (sortBy === "rating") return b.rating - a.rating;
       // Default: popular
       return b.reviewsCount - a.reviewsCount;

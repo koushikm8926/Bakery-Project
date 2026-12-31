@@ -11,6 +11,7 @@ import {
   Star,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { unitPrice, wasPrice } from "@/data/products";
 import { useCatalog } from "@/context/CatalogContext";
 import { FeatureStrip } from "@/components/layout/FeatureStrip";
 
@@ -122,11 +123,11 @@ export default function WishlistPage() {
                   <div className="pt-2 border-t border-[#F5EDE3] space-y-2">
                     <div className="flex items-baseline justify-between">
                       <span className="text-base font-bold text-[#2B170B]">
-                        R{product.price}
+                        R{unitPrice(product)}
                       </span>
                       {product.originalPrice && (
                         <span className="text-xs text-[#9E8B7C] line-through">
-                          R{product.originalPrice}
+                          R{wasPrice(product)}
                         </span>
                       )}
                     </div>
