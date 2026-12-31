@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
+import { refreshShop } from "@/lib/refresh-shop";
 import { checkPermission, getCurrentUser, DENIED } from "@/lib/session";
 import { query } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -23,7 +24,7 @@ export async function saveStoreSettings(_: ActionResult, form: FormData): Promis
   };
   await query(`insert into settings (key, value) values ('store', $1) on conflict (key) do update set value = excluded.value`, [JSON.stringify(store)]);
   await logActivity(user, "updated store information", "settings");
-  updateTag(TAGS.settings);
+  refreshShop(TAGS.settings);
   refresh();
   return ok("Store information saved.");
 }
@@ -42,9 +43,9 @@ export async function saveDeliverySettings(_: ActionResult, form: FormData): Pro
     [JSON.stringify({ charge, freeAbove, slots })]
   );
   await logActivity(user, `set delivery to R${charge} (free above R${freeAbove})`, "settings");
-  updateTag(TAGS.settings);
+  refreshShop(TAGS.settings);
   refresh();
-  return ok("Delivery settings saved. Checkout uses them right away.");
+  return ok("Delivery settings saved. The shop uses them within a minute or two.");
 }
 
 export async function saveProfile(_: ActionResult, form: FormData): Promise<ActionResult> {

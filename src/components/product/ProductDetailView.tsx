@@ -237,10 +237,14 @@ export function ProductDetailView({ product }: { product: Product }) {
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-              <span>In Stock &bull; Ready for fresh delivery</span>
-            </div>
+            {product.inStock ? (
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                <span>In Stock &bull; Ready for fresh delivery</span>
+              </div>
+            ) : (
+              <div className="text-xs font-bold text-[#8B1E2D] bg-[#FBEDEE] px-3 py-1 rounded-full border border-[#E8B9BF]">Sold out</div>
+            )}
           </div>
 
           {/* Weight / Size Selection */}
@@ -323,7 +327,8 @@ export function ProductDetailView({ product }: { product: Product }) {
               {/* Add to Cart */}
               <button
                 onClick={handleAddToCart}
-                className="flex-1 bg-[#3A1407] hover:bg-[#250D04] text-white text-sm font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
+                disabled={!product.inStock}
+                className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed bg-[#3A1407] hover:bg-[#250D04] text-white text-sm font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Add to Cart</span>
@@ -332,7 +337,8 @@ export function ProductDetailView({ product }: { product: Product }) {
               {/* Buy Now */}
               <button
                 onClick={handleBuyNow}
-                className="flex-1 bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
+                disabled={!product.inStock}
+                className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
               >
                 <Zap className="w-4 h-4" />
                 <span>Buy Now</span>

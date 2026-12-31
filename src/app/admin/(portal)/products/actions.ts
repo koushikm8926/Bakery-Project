@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
+import { refreshShop } from "@/lib/refresh-shop";
 import { redirect } from "next/navigation";
 import { checkPermission, DENIED } from "@/lib/session";
 import { query, queryOne } from "@/lib/db";
@@ -61,6 +62,9 @@ export async function saveProduct(id: string | null, _: ActionResult, form: Form
     str(form.get("storage_instructions"), 1000) || null, str(form.get("delivery_info"), 1000) || null,
   ];
 
+  const stock = int(form.get("stock"));
+  if (stock != null && (stock < 0 || stock > 100_000)) return fail("Enter a stock quantity between 0 and 100,000.");
+
   try {
     if (id) {
       const row = await queryOne<{ id: string }>(
@@ -76,13 +80,13 @@ export async function saveProduct(id: string | null, _: ActionResult, form: Form
       await queryOne<{ id: string }>(
         `insert into products (slug, name, category_id, short_description, description, price, original_price,
            image, gallery, sizes, flavours, is_eggless, egg_option, is_bestseller, is_new, in_stock, active,
-           ingredients, highlights, storage_instructions, delivery_info)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) returning id`,
-        values
+           ingredients, highlights, storage_instructions, delivery_info, stock)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22) returning id`,
+        [...values, stock]
       );
     }
     await logActivity(user, id ? "updated product" : "added product", "product", name);
-    updateTag(TAGS.products);
+    refreshShop(TAGS.products);
   } catch (e) {
     if ((e as { code?: string }).code === "23505") return fail("Another product already uses that URL slug.");
     console.error(e);
@@ -99,7 +103,7 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   const row = await queryOne<{ name: string }>(`delete from products where id = $1 returning name`, [id]);
   if (!row) return fail("Product not found.");
   await logActivity(user, "deleted product", "product", row.name);
-  updateTag(TAGS.products);
+  refreshShop(TAGS.products);
   redirect("/admin/products");
 }
 
@@ -112,9 +116,71 @@ export async function toggleProductStock(id: string): Promise<ActionResult> {
   );
   if (!row) return fail("Product not found.");
   await logActivity(user, row.in_stock ? "marked in stock" : "marked out of stock", "product", row.name);
-  updateTag(TAGS.products);
+  refreshShop(TAGS.products);
   refresh();
   return ok("Stock updated.");
+}
+
+/** Adds to, takes from, or sets how many are left. Relative changes stay right while orders come in. */
+export async function adjustProductStock(id: string, _: ActionResult, form: FormData): Promise<ActionResult> {
+  const user = await checkPermission("products");
+  if (!user) return fail(DENIED);
+  const mode = str(form.get("mode"));
+  const quantity = int(form.get("quantity"));
+  const change = {
+    add: "least(coalesce(stock, 0) + $2::int, 100000)",
+    remove: "greatest(coalesce(stock, 0) - $2::int, 0)",
+    set: "$2::int",
+    uncounted: "nullif($2::int, $2::int)",
+  }[mode];
+  if (!change) return fail("Choose what to do.");
+  if (mode !== "uncounted" && (quantity == null || quantity < (mode === "set" ? 0 : 1) || quantity > 100_000)) {
+    return fail("Enter a whole number.");
+  }
+  const row = await queryOne<{ name: string; stock: number | null }>(
+    `update products set stock = ${change}, updated_at = now() where id = $1 returning name, stock`,
+    [id, quantity ?? 0]
+  );
+  if (!row) return fail("Product not found.");
+  await logActivity(user, row.stock === null ? "stopped counting stock of" : `set stock to ${row.stock} for`, "product", row.name);
+  refreshShop(TAGS.products);
+  refresh();
+  return ok(row.stock === null ? "Stock is no longer counted." : `Saved: ${row.stock} left.`);
+}
+
+export async function toggleProductActive(id: string): Promise<ActionResult> {
+  const user = await checkPermission("products");
+  if (!user) return fail(DENIED);
+  const row = await queryOne<{ name: string; active: boolean }>(
+    `update products set active = not active, updated_at = now() where id = $1 returning name, active`,
+    [id]
+  );
+  if (!row) return fail("Product not found.");
+  await logActivity(user, row.active ? "showed in shop" : "hid from shop", "product", row.name);
+  refreshShop(TAGS.products);
+  refresh();
+  return ok(row.active ? "Now in the shop." : "Hidden from the shop.");
+}
+
+/** Makes a hidden copy to edit into a new product. */
+export async function duplicateProduct(id: string): Promise<ActionResult> {
+  const user = await checkPermission("products");
+  if (!user) return fail(DENIED);
+  const row = await queryOne<{ id: string; name: string }>(
+    `insert into products (slug, name, category_id, short_description, description, price, original_price,
+       image, gallery, sizes, flavours, is_eggless, egg_option, active, ingredients, highlights,
+       storage_instructions, delivery_info)
+     select left(slug, 65) || '-copy-' || substr(md5(random()::text), 1, 5), left(name, 113) || ' (copy)',
+            category_id, short_description, description, price, original_price, image, gallery, sizes, flavours,
+            is_eggless, egg_option, false, ingredients, highlights, storage_instructions, delivery_info
+       from products where id = $1
+     returning id, name`,
+    [id]
+  );
+  if (!row) return fail("Product not found.");
+  await logActivity(user, "added product", "product", row.name);
+  refreshShop(TAGS.products);
+  redirect(`/admin/products/${row.id}`);
 }
 
 // ---- Categories ----------------------------------------------------------
@@ -133,7 +199,7 @@ export async function saveCategory(_: ActionResult, form: FormData): Promise<Act
     [id, name, image, sort]
   );
   await logActivity(user, "saved category", "category", name);
-  updateTag(TAGS.products);
+  refreshShop(TAGS.products);
   refresh();
   return ok(`Category "${name}" saved.`);
 }
@@ -145,7 +211,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   if (inUse && inUse.n > 0) return fail(`Move or delete its ${inUse.n} product(s) first.`);
   await query(`delete from categories where id = $1`, [id]);
   await logActivity(user, "deleted category", "category", id);
-  updateTag(TAGS.products);
+  refreshShop(TAGS.products);
   refresh();
   return ok("Category deleted.");
 }

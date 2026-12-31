@@ -3,8 +3,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { query } from "@/lib/db";
 import type { Category, Product, ProductSize } from "@/data/products";
 
-// Cached storefront reads. Admin mutations call updateTag() with these tags
-// so changes show up on the shop immediately.
+// Cached storefront reads. Admin changes call refreshShop() with these tags
+// so they show up in the shop soon after.
 export const TAGS = {
   products: "products",
   banners: "banners",
@@ -29,6 +29,7 @@ export type ProductRow = {
   is_bestseller: boolean;
   is_new: boolean;
   in_stock: boolean;
+  stock: number | null; // null: not counted
   active: boolean;
   ingredients: string[];
   highlights: string[];
@@ -59,7 +60,7 @@ export function toProduct(r: ProductRow): Product {
     eggOption: r.egg_option,
     isBestseller: r.is_bestseller,
     isNewArrival: r.is_new,
-    inStock: r.in_stock,
+    inStock: r.in_stock && r.stock !== 0,
     ingredients: r.ingredients,
     highlights: r.highlights,
     storageInstructions: r.storage_instructions ?? undefined,

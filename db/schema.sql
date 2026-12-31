@@ -102,6 +102,8 @@ create table if not exists products (
   created_at           timestamptz not null default now(),
   updated_at           timestamptz not null default now()
 );
+-- How many are left. Null means it isn't counted.
+alter table products add column if not exists stock integer check (stock >= 0);
 create index if not exists products_category_idx on products (category_id);
 
 -- ---------------------------------------------------------------------
@@ -147,6 +149,8 @@ create table if not exists order_items (
   unit_price integer not null,
   quantity   integer not null check (quantity > 0)
 );
+-- True when the item was taken from a counted stock, so cancelling the order gives it back.
+alter table order_items add column if not exists stock_taken boolean not null default false;
 create index if not exists order_items_order_idx on order_items (order_id);
 
 -- ---------------------------------------------------------------------

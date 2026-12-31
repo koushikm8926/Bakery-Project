@@ -163,7 +163,7 @@ export function DataTable<T>({
                     className={href ? "hover:bg-[#FFFBF5] cursor-pointer" : "hover:bg-[#FFFDF9]"}
                     onClick={href ? (e) => {
                       // Let inner links/buttons handle their own clicks
-                      if ((e.target as HTMLElement).closest("a,button,input,select,label")) return;
+                      if ((e.target as HTMLElement).closest("a,button,input,select,label,dialog")) return;
                       router.push(href);
                     } : undefined}
                   >

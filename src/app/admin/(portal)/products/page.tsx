@@ -22,11 +22,11 @@ async function Products({ searchParams }: { searchParams: Promise<{ created?: st
   const [rows, categories] = await Promise.all([
     query<ProductListRow>(
       `select p.id, p.name, p.image, c.name as category, p.price, jsonb_array_length(p.sizes)::int as size_count,
-              p.in_stock, p.active, p.egg_option, p.is_eggless,
+              p.in_stock, p.stock, p.active, p.egg_option, p.is_eggless,
               coalesce((select sum(i.quantity) from order_items i join orders o on o.id = i.order_id
                          where i.product_id = p.id and o.status <> 'cancelled'), 0)::int as sold
          from products p join categories c on c.id = p.category_id
-        order by p.created_at desc`
+        order by p.created_at desc, p.name`
     ),
     query<{ id: string; name: string }>(`select id, name from categories order by sort, name`),
   ]);
@@ -35,7 +35,7 @@ async function Products({ searchParams }: { searchParams: Promise<{ created?: st
     <>
       <PageHeader
         title="Products"
-        description={`${rows.length} products · changes appear on the shop immediately`}
+        description={`${rows.length} products · changes appear in the shop within a minute or two`}
         actions={
           <>
             <Link href="/admin/products/categories" className={btnSecondary}>

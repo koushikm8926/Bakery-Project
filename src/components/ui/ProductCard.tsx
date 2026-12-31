@@ -132,9 +132,10 @@ export function ProductCard({ product, showBadge }: ProductCardProps) {
 
           <motion.button
             onClick={handleAdd}
+            disabled={!product.inStock}
             whileTap={{ scale: 0.96 }}
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
-            className="btn-sheen w-full bg-[#8B1E2D] hover:bg-[#701522] text-white text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+            className="btn-sheen w-full bg-[#8B1E2D] hover:bg-[#701522] disabled:bg-[#B8A99C] disabled:cursor-not-allowed text-white text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
@@ -153,7 +154,7 @@ export function ProductCard({ product, showBadge }: ProductCardProps) {
                 ) : (
                   <>
                     <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Add to Cart</span>
+                    <span>{product.inStock ? "Add to Cart" : "Sold out"}</span>
                   </>
                 )}
               </motion.span>

@@ -136,6 +136,12 @@ export function ProductForm({ product, categories, action }: Props) {
           <div className="space-y-3">
             <Toggle name="active" label="Show in shop" defaultChecked={product?.active ?? true} />
             <Toggle name="in_stock" label="In stock" defaultChecked={product?.in_stock ?? true} />
+            {/* Existing products use the Stock button, so saving here can't undo a sale made meanwhile. */}
+            {!product && (
+              <Field label="How many do you have?" hint="Leave blank if you don't count this product">
+                <input name="stock" type="number" min={0} max={100000} step={1} className={`${inputCls} max-w-40`} />
+              </Field>
+            )}
             <Toggle name="is_bestseller" label="Bestseller badge" defaultChecked={product?.is_bestseller ?? false} />
             <Toggle name="is_new" label="New arrival badge" defaultChecked={product?.is_new ?? false} />
           </div>

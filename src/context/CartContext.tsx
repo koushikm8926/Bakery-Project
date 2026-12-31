@@ -98,6 +98,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     weight: string = product.weightOptions?.[0] || "Standard",
     isEggless: boolean = product.isEggless
   ) => {
+    if (!live(product).inStock) {
+      showToast(`Sorry, "${product.name}" is sold out.`);
+      return;
+    }
     const itemId = `${product.id}-${weight}-${isEggless ? "eggless" : "egg"}`;
     setCart((prev) => {
       const existing = prev.find((item) => item.id === itemId);

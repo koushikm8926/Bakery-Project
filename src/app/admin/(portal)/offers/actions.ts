@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
+import { refreshShop } from "@/lib/refresh-shop";
 import { checkPermission, DENIED } from "@/lib/session";
 import { query, queryOne } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -85,7 +86,7 @@ export async function saveBanner(id: number | null, _: ActionResult, form: FormD
     );
   }
   await logActivity(user, id ? "updated banner" : "added banner", "banner", title);
-  updateTag(TAGS.banners);
+  refreshShop(TAGS.banners);
   refresh();
   return ok("Banner saved. The home page is updated.");
 }
@@ -96,7 +97,7 @@ export async function deleteBanner(id: number): Promise<ActionResult> {
   const row = await queryOne<{ title: string }>(`delete from banners where id = $1 returning title`, [id]);
   if (!row) return fail("Banner not found.");
   await logActivity(user, "deleted banner", "banner", row.title);
-  updateTag(TAGS.banners);
+  refreshShop(TAGS.banners);
   refresh();
   return ok("Banner deleted.");
 }

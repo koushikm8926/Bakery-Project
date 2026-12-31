@@ -1,10 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { refreshShop } from "@/lib/refresh-shop";
 import { metric } from "@vercel/functions";
 import { checkPermission, DENIED } from "@/lib/session";
 import { queryOne, transaction } from "@/lib/db";
 import { logActivity, syncOrderPayment } from "@/lib/activity";
+import { TAGS } from "@/lib/catalog";
 import { ORDER_STATUSES, int, str } from "@/lib/format";
 import { fail, ok, type ActionResult } from "@/lib/admin/result";
 
@@ -14,11 +16,28 @@ export async function updateOrderStatus(orderId: number, _: ActionResult, form: 
   const status = str(form.get("status"));
   if (!ORDER_STATUSES.includes(status as never)) return fail("Choose a valid status.");
 
-  const row = await queryOne<{ code: string }>(
-    `update orders set status = $1, updated_at = now() where id = $2 returning code`,
-    [status, orderId]
-  );
+  const row = await transaction(async (client) => {
+    const { rows: [before] } = await client.query<{ code: string; status: string }>(
+      `select code, status from orders where id = $1 for update`,
+      [orderId]
+    );
+    if (!before) return null;
+    await client.query(`update orders set status = $1, updated_at = now() where id = $2`, [status, orderId]);
+    // Cancelling puts counted products back in stock; undoing a cancellation takes them again.
+    const sign = Number(status === "cancelled") - Number(before.status === "cancelled");
+    if (sign) {
+      await client.query(
+        `update products p set stock = greatest(p.stock + $2::int * i.qty, 0)
+           from (select product_id, sum(quantity)::int as qty from order_items
+                  where order_id = $1 and stock_taken group by product_id) i
+          where p.id = i.product_id and p.stock is not null`,
+        [orderId, sign]
+      );
+    }
+    return { code: before.code, stockChanged: sign !== 0 };
+  });
   if (!row) return fail("Order not found.");
+  if (row.stockChanged) refreshShop(TAGS.products);
   await logActivity(user, `marked order ${status.replace(/_/g, " ")}`, "order", row.code);
   metric("bakery.order.status_changed", 1, { status });
   refresh();

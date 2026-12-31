@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useActionState, useEffect, useRef, useState } from "react";
+import React, { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import type { ActionResult } from "@/lib/admin/result";
@@ -66,6 +66,42 @@ export function SubmitButton({
       {pending && <Loader2 className="w-4 h-4 animate-spin" />}
       {children}
     </button>
+  );
+}
+
+/** Button that runs a server action straight away. Bind ids with .bind(). */
+export function ActionButton({
+  action,
+  children,
+  className = btnSecondary,
+  label,
+}: {
+  action: () => Promise<ActionResult>;
+  children: React.ReactNode;
+  className?: string;
+  label?: string;
+}) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        aria-label={label}
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const res = await action();
+            setError(res && !res.ok ? res.message : "");
+          })
+        }
+      >
+        {pending && <Loader2 className="w-4 h-4 animate-spin" />}
+        {children}
+      </button>
+      {error && <span role="alert" className="text-xs font-semibold text-[#8B1E2D]">{error}</span>}
+    </>
   );
 }
 

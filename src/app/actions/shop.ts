@@ -1,9 +1,10 @@
 "use server";
 
+import { refreshShop } from "@/lib/refresh-shop";
 import { metric } from "@vercel/functions";
 import { query, queryOne, transaction } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { getStoreSettings, deliveryChargeFor, type ProductRow } from "@/lib/catalog";
+import { getStoreSettings, deliveryChargeFor, TAGS, type ProductRow } from "@/lib/catalog";
 import { logActivity } from "@/lib/activity";
 import {
   createPayfastPayment, payfastConfig, paymentPath, PAYFAST_MIN_RAND, type PayfastPayment,
@@ -77,6 +78,12 @@ export type PlacedOrder = {
   payment: PayfastPayment | null; // set when the customer must now pay on Payfast
 };
 
+class NotEnoughStock extends Error {
+  constructor(readonly productId: string) {
+    super("NOT_ENOUGH_STOCK");
+  }
+}
+
 const randomCode = (prefix: string, digits: number) =>
   `${prefix}${Math.floor(10 ** (digits - 1) + Math.random() * 9 * 10 ** (digits - 1))}`;
 
@@ -123,7 +130,7 @@ export async function placeOrder(
     const p = byId.get(String(item.productId));
     const qty = Math.floor(Number(item.quantity));
     if (!p) return { ok: false, error: "An item in your cart is no longer available. Please remove it." };
-    if (!p.in_stock) return { ok: false, error: `${p.name} is out of stock. Please remove it from your cart.` };
+    if (!p.in_stock || p.stock === 0) return { ok: false, error: `${p.name} is out of stock. Please remove it from your cart.` };
     if (!(qty >= 1 && qty <= 50)) return { ok: false, error: "Invalid quantity." };
     let unit = p.price;
     let size: string | null = null;
@@ -159,6 +166,7 @@ export async function placeOrder(
   }
   const user = await getCurrentUser().catch(() => null);
 
+  let soldOut = false;
   try {
     const order = await transaction(async (client) => {
       let code = randomCode("#SB", 6);
@@ -176,11 +184,24 @@ export async function placeOrder(
         [code, user?.id ?? null, name, email, phone, address, input.deliveryDate, input.deliverySlot,
          notes, subtotal, deliveryCharge, discount, total, couponCode, input.paymentMethod]
       );
+      // Take counted products from stock. Always in id order, so two orders can't deadlock.
+      const wanted = new Map<string, number>();
+      for (const l of lines) wanted.set(l.product.id, (wanted.get(l.product.id) ?? 0) + l.qty);
+      const counted = new Set<string>();
+      for (const [id, qty] of [...wanted].sort(([a], [b]) => (a < b ? -1 : 1))) {
+        const { rows: [left] } = await client.query<{ stock: number | null }>(
+          `update products set stock = stock - $2 where id = $1 and (stock is null or stock >= $2) returning stock`,
+          [id, qty]
+        );
+        if (!left) throw new NotEnoughStock(id);
+        if (left.stock !== null) counted.add(id);
+        if (left.stock === 0) soldOut = true;
+      }
       for (const l of lines) {
         await client.query(
-          `insert into order_items (order_id, product_id, name, image, size, is_eggless, unit_price, quantity)
-           values ($1,$2,$3,$4,$5,$6,$7,$8)`,
-          [o.id, l.product.id, l.product.name, l.product.image, l.size, l.isEggless, l.unit, l.qty]
+          `insert into order_items (order_id, product_id, name, image, size, is_eggless, unit_price, quantity, stock_taken)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [o.id, l.product.id, l.product.name, l.product.image, l.size, l.isEggless, l.unit, l.qty, counted.has(l.product.id)]
         );
       }
       if (couponCode) {
@@ -196,6 +217,7 @@ export async function placeOrder(
       return { code, created_at: o.created_at };
     });
 
+    if (soldOut) refreshShop(TAGS.products);
     metric("bakery.order.placed", 1, { payment_method: input.paymentMethod });
     metric("bakery.order.value", total, { payment_method: input.paymentMethod });
 
@@ -218,6 +240,16 @@ export async function placeOrder(
   } catch (err) {
     if (err instanceof Error && err.message === "COUPON_EXHAUSTED") {
       return { ok: false, error: "That coupon has just been fully redeemed." };
+    }
+    if (err instanceof NotEnoughStock) {
+      const p = byId.get(err.productId);
+      const now = await queryOne<{ stock: number }>(`select stock from products where id = $1`, [err.productId]).catch(() => null);
+      return {
+        ok: false,
+        error: now?.stock
+          ? `Only ${now.stock} of ${p?.name} left. Please lower the quantity in your cart.`
+          : `${p?.name} has just sold out. Please remove it from your cart.`,
+      };
     }
     console.error("placeOrder failed", err);
     metric("bakery.order.failed", 1);

@@ -8,6 +8,7 @@ import type { ProductRow } from "@/lib/catalog";
 import { PageHeader, PageSkeleton, btnSecondary } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/forms";
 import { ProductForm } from "../ProductForm";
+import { StockDialog } from "../StockDialog";
 import { deleteProduct, saveProduct } from "../actions";
 
 export const metadata = { title: "Edit product" };
@@ -41,6 +42,7 @@ async function EditProduct({ params }: Props) {
             <Link href={`/products/${product.slug}`} target="_blank" className={btnSecondary}>
               <ExternalLink className="w-4 h-4" /> View in shop
             </Link>
+            <StockDialog id={product.id} name={product.name} stock={product.stock} />
             <ConfirmButton
               action={deleteProduct.bind(null, product.id)}
               title={`Delete ${product.name}?`}
