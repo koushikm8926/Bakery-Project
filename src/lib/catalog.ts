@@ -73,7 +73,7 @@ export type Catalog = { products: Product[]; categories: Category[] };
 export async function getCatalog(): Promise<Catalog> {
   "use cache";
   cacheTag(TAGS.products);
-  cacheLife("hours");
+  cacheLife("minutes");
 
   const [rows, cats] = await Promise.all([
     query<ProductRow>(`select * from products where active order by is_bestseller desc, created_at`),
@@ -108,7 +108,7 @@ export type Banner = {
 export async function getActiveBanners(): Promise<Banner[]> {
   "use cache";
   cacheTag(TAGS.banners);
-  cacheLife("hours");
+  cacheLife("minutes");
   return query<Banner>(
     `select id, eyebrow, title, subtitle, badge, cta_label, link, image
        from banners where active order by sort, id`
@@ -132,7 +132,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
 export async function getStoreSettings(): Promise<StoreSettings> {
   "use cache";
   cacheTag(TAGS.settings);
-  cacheLife("hours");
+  cacheLife("minutes");
   const rows = await query<{ key: keyof StoreSettings; value: never }>(`select key, value from settings`);
   const out = structuredClone(DEFAULT_SETTINGS);
   for (const r of rows) {
