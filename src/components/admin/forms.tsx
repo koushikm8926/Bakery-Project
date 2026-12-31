@@ -22,11 +22,24 @@ export function ActionForm({
 }) {
   const [state, formAction] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
+  const clearing = useRef(false);
   useEffect(() => {
-    if (resetOnSuccess && state?.ok) ref.current?.reset();
+    if (!resetOnSuccess || !state?.ok) return;
+    clearing.current = true;
+    ref.current?.reset();
+    clearing.current = false;
   }, [state, resetOnSuccess]);
   return (
-    <form ref={ref} action={formAction} className={className}>
+    <form
+      ref={ref}
+      action={formAction}
+      className={className}
+      // React resets a form after its action, which would put the old values back
+      // on screen (and lose what was typed after an error). Only clear when asked.
+      onReset={(e) => {
+        if (!clearing.current) e.preventDefault();
+      }}
+    >
       {children}
       <FormMessage state={state} />
     </form>

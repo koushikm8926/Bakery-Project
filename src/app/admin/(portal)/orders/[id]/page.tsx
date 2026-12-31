@@ -138,7 +138,7 @@ async function OrderDetail({ params }: Props) {
         <div className="space-y-4 sm:space-y-6">
           <Card title="Order status">
             <ActionForm action={updateOrderStatus.bind(null, order.id)} className="space-y-3">
-              <select name="status" defaultValue={order.status} className={inputCls} aria-label="Order status">
+              <select key={order.status} name="status" defaultValue={order.status} className={inputCls} aria-label="Order status">
                 {ORDER_STATUSES.map((s) => (
                   <option key={s} value={s}>{humanize(s)}</option>
                 ))}
@@ -198,7 +198,7 @@ async function OrderDetail({ params }: Props) {
                   </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <input name="amount" type="number" min={1} step={1} required defaultValue={balance > 0 ? balance : undefined} placeholder="Amount (R)" className={inputCls} aria-label="Amount in Rand" />
+                  <input key={balance} name="amount" type="number" min={1} step={1} required defaultValue={balance > 0 ? balance : undefined} placeholder="Amount (R)" className={inputCls} aria-label="Amount in Rand" />
                   <input name="reference" placeholder="Reference" className={inputCls} aria-label="Reference" />
                 </div>
                 <SubmitButton variant="secondary" className="w-full">Record</SubmitButton>

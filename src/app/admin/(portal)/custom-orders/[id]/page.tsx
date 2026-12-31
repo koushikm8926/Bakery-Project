@@ -128,7 +128,7 @@ async function CustomOrderDetail({ params }: Props) {
             <ActionForm action={updateCustomOrder.bind(null, c.id)} className="space-y-3">
               <label className="block space-y-1">
                 <span className={labelCls}>Status</span>
-                <select name="status" defaultValue={c.status} className={inputCls}>
+                <select key={c.status} name="status" defaultValue={c.status} className={inputCls}>
                   {CUSTOM_STATUSES.map((s) => (
                     <option key={s} value={s}>{humanize(s)}</option>
                   ))}
