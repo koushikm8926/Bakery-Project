@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   Mail,
   Lock,
-  Eye,
-  EyeOff,
   Sparkles,
   Truck,
   ShieldCheck,
@@ -15,6 +13,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { PasswordEye } from "@/components/ui/PasswordEye";
 import { useCart } from "@/context/CartContext";
 import { authClient } from "@/lib/auth-client";
 
@@ -194,13 +193,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full pl-10 pr-10 py-3 text-xs sm:text-sm rounded-xl bg-[#FFFDF9] border border-[#EADBCE] text-[#2B170B] placeholder-[#9E8B7C] focus:outline-none focus:border-[#C2410C]"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9E8B7C] hover:text-[#2B170B]"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+                  <PasswordEye shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />
                 </div>
               </div>
 

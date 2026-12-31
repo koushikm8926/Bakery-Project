@@ -8,8 +8,6 @@ import {
   Mail,
   Phone,
   Lock,
-  Eye,
-  EyeOff,
   Sparkles,
   Truck,
   ShieldCheck,
@@ -17,6 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { PasswordEye } from "@/components/ui/PasswordEye";
 import { useCart } from "@/context/CartContext";
 import { authClient } from "@/lib/auth-client";
 
@@ -30,6 +29,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [isEgglessPref, setIsEgglessPref] = useState(false);
   const [termsAgreed, setTermsAgreed] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -220,18 +220,12 @@ export default function RegisterPage() {
                     <input
                       type={showPassword ? "text" : "password"}
                       required
-                      placeholder="At least 6 chars"
+                      placeholder="At least 8 chars"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-8 py-2.5 text-xs rounded-xl bg-[#FFFDF9] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
+                      className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-[#FFFDF9] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9E8B7C]"
-                    >
-                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    </button>
+                    <PasswordEye shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />
                   </div>
                 </div>
 
@@ -240,13 +234,14 @@ export default function RegisterPage() {
                   <div className="relative">
                     <Lock className="w-4 h-4 text-[#9E8B7C] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
-                      type={showPassword ? "text" : "password"}
+                      type={showConfirm ? "text" : "password"}
                       required
                       placeholder="Repeat password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-[#FFFDF9] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
+                      className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-[#FFFDF9] border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
                     />
+                    <PasswordEye shown={showConfirm} onToggle={() => setShowConfirm(!showConfirm)} />
                   </div>
                 </div>
               </div>

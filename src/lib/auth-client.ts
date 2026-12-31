@@ -10,9 +10,9 @@ import {
   browserPopupRedirectResolver,
   initializeAuth,
   inMemoryPersistence,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
-  updatePassword,
   type Auth,
   type UserCredential,
 } from "firebase/auth";
@@ -136,7 +136,7 @@ async function startSession(
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     // Don't leave behind a Firebase account that can never be used here.
-    if (res.status === 409 && getAdditionalUserInfo(cred)?.isNewUser) {
+    if ((res.status === 409 || res.status === 403) && getAdditionalUserInfo(cred)?.isNewUser) {
       await cred.user.delete().catch(() => {});
     }
     throw new SessionError(res.status, body?.message ?? "Something went wrong. Please try again.");
@@ -153,10 +153,13 @@ export const authClient = {
       attempt(async () =>
         startSession(await signInWithEmailAndPassword(clientAuth(), email, password), { remember: rememberMe })
       ),
-    google: ({ rememberMe }: { rememberMe?: boolean } = {}) =>
-      attempt(async () =>
-        startSession(await signInWithPopup(clientAuth(), new GoogleAuthProvider()), { remember: rememberMe })
-      ),
+    google: ({ rememberMe, loginHint }: { rememberMe?: boolean; loginHint?: string } = {}) =>
+      attempt(async () => {
+        const provider = new GoogleAuthProvider();
+        // Always let people pick the account instead of silently reusing the last one.
+        provider.setCustomParameters({ prompt: "select_account", ...(loginHint ? { login_hint: loginHint } : {}) });
+        return startSession(await signInWithPopup(clientAuth(), provider), { remember: rememberMe });
+      }),
   },
 
   signUp: {
@@ -166,6 +169,17 @@ export const authClient = {
       ),
   },
 
+  /** Emails a link to set a new password. Never reveals whether the address has an account. */
+  sendPasswordReset: (email: string) =>
+    attempt(async () => {
+      try {
+        await sendPasswordResetEmail(clientAuth(), email, { url: `${window.location.origin}/login` });
+      } catch (err) {
+        if (!(err instanceof FirebaseError && err.code === "auth/user-not-found")) throw err;
+      }
+      return null;
+    }),
+
   signOut: () =>
     attempt(async () => {
       const res = await fetch("/api/auth/session", { method: "DELETE" });
@@ -173,13 +187,5 @@ export const authClient = {
       await clientAuth().signOut();
       setSession(null);
       return null;
-    }),
-
-  /** Firebase ends every existing session on a password change; this device gets a new one. */
-  changePassword: ({ email, currentPassword, newPassword }: { email: string; currentPassword: string; newPassword: string }) =>
-    attempt(async () => {
-      const { user } = await signInWithEmailAndPassword(clientAuth(), email, currentPassword);
-      await updatePassword(user, newPassword);
-      return startSession(await signInWithEmailAndPassword(clientAuth(), email, newPassword));
     }),
 };

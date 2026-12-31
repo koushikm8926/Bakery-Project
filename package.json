@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:setup": "node --env-file=.env.local scripts/db-setup.mjs",
-    "firebase:import": "node --env-file=.env.local scripts/firebase-import-users.mjs",
-    "admin:grant": "node --env-file=.env.local scripts/grant-role.mjs"
+    "firebase:import": "node --env-file=.env.local scripts/firebase-import-users.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

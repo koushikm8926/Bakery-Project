@@ -2,11 +2,11 @@ import "server-only";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { FirebaseAuthError } from "firebase-admin/auth";
+import { FirebaseAuthError, type DecodedIdToken } from "firebase-admin/auth";
 import { adminAuth } from "@/lib/firebase-admin";
 import { SESSION_COOKIE } from "@/lib/session-cookie";
 import { queryOne } from "@/lib/db";
-import { can, isStaff, type Permission, type Role } from "@/lib/roles";
+import { can, isStaff, roleFor, type Permission, type Role } from "@/lib/roles";
 
 export type CurrentUser = {
   id: string;
@@ -26,22 +26,23 @@ const SIGNED_OUT = [
   "auth/user-not-found",
 ];
 
-/** The signed-in user, or null. Role is read fresh from the database. */
+/** The signed-in user, or null. The role comes from how they signed in (see roleFor). */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!cookie) return null;
   await connection(); // verifying reads the clock, so never do it in a prerender
-  let uid: string;
+  let token: DecodedIdToken;
   try {
-    ({ uid } = await adminAuth().verifySessionCookie(cookie, true));
+    token = await adminAuth().verifySessionCookie(cookie, true);
   } catch (err) {
     if (err instanceof FirebaseAuthError && SIGNED_OUT.includes(err.code)) return null;
     throw err;
   }
-  return queryOne<CurrentUser>(
-    `select id, name, email, phone, role from "user" where id = $1`,
-    [uid]
+  const user = await queryOne<CurrentUser>(
+    `select id, name, email, phone from "user" where id = $1`,
+    [token.uid]
   );
+  return user && { ...user, role: roleFor(token) };
 }
 
 /**

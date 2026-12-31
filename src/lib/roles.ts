@@ -5,6 +5,21 @@ export const ROLES = ["customer", "staff", "manager", "admin"] as const;
 export type Role = (typeof ROLES)[number];
 export const STAFF_ROLES: Role[] = ["staff", "manager", "admin"];
 
+// The only account allowed into the admin portal, and only through Google
+// sign-in: Google proves the person owns the mailbox, a password doesn't.
+export const ADMIN_EMAIL = "sandtonbakery@gmail.com";
+
+type Identity = { email?: string; email_verified?: boolean; firebase: { sign_in_provider: string } };
+
+export const isAdminEmail = (email: string | undefined) => email?.trim().toLowerCase() === ADMIN_EMAIL;
+
+export const usedGoogle = (token: Identity) => token.firebase.sign_in_provider === "google.com";
+
+/** Role for a verified Firebase token. The role column in the database gives no access. */
+export function roleFor(token: Identity): Role {
+  return isAdminEmail(token.email) && token.email_verified === true && usedGoogle(token) ? "admin" : "customer";
+}
+
 export type Permission =
   | "dashboard"
   | "orders"
@@ -16,8 +31,7 @@ export type Permission =
   | "payments"
   | "offers"
   | "reports"
-  | "settings"
-  | "team";
+  | "settings";
 
 const STAFF: Permission[] = ["dashboard", "orders", "custom-orders", "inventory", "customers"];
 const MANAGER: Permission[] = [
@@ -28,7 +42,7 @@ const MANAGER: Permission[] = [
   "offers",
   "reports",
 ];
-const ADMIN: Permission[] = [...MANAGER, "settings", "team"];
+const ADMIN: Permission[] = [...MANAGER, "settings"];
 
 const PERMISSIONS: Record<Role, Permission[]> = {
   customer: [],

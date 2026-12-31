@@ -6,6 +6,7 @@ import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { SESSION_COOKIE, SESSION_SECONDS } from "@/lib/session-cookie";
 import { queryOne } from "@/lib/db";
 import { str } from "@/lib/format";
+import { isAdminEmail, roleFor, usedGoogle } from "@/lib/roles";
 import { requestHost } from "@/lib/request-host";
 
 const fail = (status: number, message: string) => NextResponse.json({ message }, { status });
@@ -39,7 +40,11 @@ export async function POST(request: Request) {
   if (Date.now() / 1000 - token.auth_time > 5 * 60) return fail(401, "Please sign in again.");
   if (!token.email) return fail(400, "An email address is required.");
 
-  // First sign-in creates the profile. The role always starts as "customer".
+  if (isAdminEmail(token.email) && !usedGoogle(token)) {
+    return fail(403, "This account can only sign in with Google.");
+  }
+
+  // First sign-in creates the profile.
   const name = str(body.name, 120) || str(token.name, 120) || token.email.split("@")[0];
   await queryOne(
     `insert into "user" (id, name, email, "emailVerified", phone)
@@ -47,7 +52,7 @@ export async function POST(request: Request) {
     [token.uid, name, token.email, !!token.email_verified, str(body.phone, 30) || null]
   );
   const user = await queryOne<CurrentUser>(
-    `select id, name, email, phone, role from "user" where id = $1`,
+    `select id, name, email, phone from "user" where id = $1`,
     [token.uid]
   );
   // The email belongs to a different account. Never link by email: that would
@@ -62,7 +67,7 @@ export async function POST(request: Request) {
     path: "/",
     ...(body.remember === false ? {} : { maxAge: SESSION_SECONDS }),
   });
-  return NextResponse.json({ user });
+  return NextResponse.json({ user: { ...user, role: roleFor(token) } });
 }
 
 export async function DELETE(request: Request) {
