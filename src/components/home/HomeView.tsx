@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -29,8 +29,6 @@ import { Magnetic } from "@/components/motion/Magnetic";
 export function HomeView({ banners }: { banners: Banner[] }) {
   const { products: PRODUCTS, categories: CATEGORIES } = useCatalog();
   const promo = banners[0];
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
   useHomeMotion(pageRef);
 
@@ -73,15 +71,6 @@ export function HomeView({ banners }: { banners: Banner[] }) {
       rating: 5,
     },
   ];
-
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newsletterEmail) {
-      setNewsletterSubscribed(true);
-      setNewsletterEmail("");
-      setTimeout(() => setNewsletterSubscribed(false), 4000);
-    }
-  };
 
   return (
     <div ref={pageRef} className="space-y-16 pb-16">
@@ -662,7 +651,7 @@ export function HomeView({ banners }: { banners: Banner[] }) {
         </div>
       </section>
 
-      {/* 13. NEWSLETTER BANNER */}
+      {/* 13. STAY IN TOUCH BANNER */}
       <section className="max-w-7xl mx-auto px-4 md:px-8">
         <div data-reveal="stage" className="bg-[#8B1E2D] rounded-3xl p-8 md:p-10 text-white shadow-xl">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
@@ -671,30 +660,19 @@ export function HomeView({ banners }: { banners: Banner[] }) {
                 Stay Updated with Sandton Bakery
               </h3>
               <p className="text-xs sm:text-sm text-[#F9DCDD]">
-                Be the first to know about exclusive offers, new arrivals and seasonal treats.
+                Ask us about offers, new arrivals and seasonal treats.
               </p>
             </div>
 
-            <form
-              onSubmit={handleNewsletterSubmit}
-              className="flex w-full lg:w-auto max-w-md items-center gap-2"
+            <a
+              href="https://wa.me/27633835284"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-sheen bg-[#2D1208] hover:bg-[#1E0B05] text-[#FBBF24] font-bold text-xs sm:text-sm px-6 py-3 rounded-full flex items-center gap-1.5 transition-[background-color,scale] duration-300 active:scale-95 shrink-0"
             >
-              <input
-                type="email"
-                required
-                placeholder="Enter your email address"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                className="flex-1 px-4 py-3 rounded-full bg-white text-[#2B170B] text-xs sm:text-sm placeholder-[#9E8B7C] focus:outline-none focus:ring-2 focus:ring-[#FBBF24]"
-              />
-              <button
-                type="submit"
-                className="btn-sheen bg-[#2D1208] hover:bg-[#1E0B05] text-[#FBBF24] font-bold text-xs sm:text-sm px-6 py-3 rounded-full flex items-center gap-1.5 transition-[background-color,scale] duration-300 active:scale-95 shrink-0"
-              >
-                <span>{newsletterSubscribed ? "Subscribed!" : "Subscribe"}</span>
-                <Send className="w-3.5 h-3.5" />
-              </button>
-            </form>
+              <span>Message us on WhatsApp</span>
+              <Send className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
       </section>

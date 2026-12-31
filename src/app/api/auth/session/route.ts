@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     path: "/",
     ...(body.remember === false ? {} : { maxAge: SESSION_SECONDS }),
   });
-  return NextResponse.json({ user: { ...user, role: roleFor(token) } });
+  return NextResponse.json({ user: { ...user, role: roleFor(token), emailVerified: token.email_verified === true } });
 }
 
 export async function DELETE(request: Request) {

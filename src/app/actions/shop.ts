@@ -275,11 +275,19 @@ export async function trackOrder(code: string, email: string): Promise<OrderSumm
   return order ?? null;
 }
 
-/** Orders for the signed-in customer (linked by account or by email). */
+/**
+ * Orders for the signed-in customer: those placed while signed in, plus guest
+ * orders under their email once it is verified. Anyone can register with someone
+ * else's address, so an unverified one must never show orders.
+ */
 export async function getMyOrders(): Promise<OrderSummary[]> {
   const user = await getCurrentUser();
   if (!user) return [];
-  return loadOrders(`(o.user_id = $1 or lower(o.customer_email) = lower($2))`, [user.id, user.email]);
+  return loadOrders(`(o.user_id = $1 or ($3::boolean and lower(o.customer_email) = lower($2)))`, [
+    user.id,
+    user.email,
+    user.emailVerified,
+  ]);
 }
 
 // ---------------------------------------------------------------------------

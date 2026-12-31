@@ -36,10 +36,6 @@ export function ProductDetailView({ product }: { product: Product }) {
   const [isEggless, setIsEggless] = useState(product.isEggless);
   const [quantity, setQuantity] = useState(1);
 
-  // Pincode checker state
-  const [pincode, setPincode] = useState("");
-  const [pincodeStatus, setPincodeStatus] = useState<"idle" | "valid" | "invalid">("idle");
-
   // Tabs state
   const [activeTab, setActiveTab] = useState<
     "description" | "ingredients" | "storage" | "delivery" | "reviews"
@@ -58,15 +54,6 @@ export function ProductDetailView({ product }: { product: Product }) {
   const discountPercentage = calculatedOriginalPrice
     ? Math.round(((calculatedOriginalPrice - calculatedPrice) / calculatedOriginalPrice) * 100)
     : null;
-
-  const handlePincodeCheck = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pincode.length === 6 && /^\d+$/.test(pincode)) {
-      setPincodeStatus("valid");
-    } else {
-      setPincodeStatus("invalid");
-    }
-  };
 
   const handleAddToCart = () => {
     addToCart(product, quantity, selectedWeight, isEggless);
@@ -353,44 +340,18 @@ export function ProductDetailView({ product }: { product: Product }) {
             </div>
           </div>
 
-          {/* Check Delivery Pincode */}
-          <div className="p-4 rounded-2xl bg-[#FFFBF5] border border-[#F0E5D8] space-y-2">
+          {/* Delivery */}
+          <div className="p-4 rounded-2xl bg-[#FFFBF5] border border-[#F0E5D8] space-y-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#2B170B]">
               <MapPin className="w-4 h-4 text-[#D97706]" />
-              <span>Check Delivery Availability</span>
+              <span>Delivery</span>
             </div>
             <p className="text-[11px] text-[#8C7A6B]">
-              Enter your 6-digit delivery pincode to check instant slot & same-day readiness.
+              Choose your delivery date and time slot at checkout.{" "}
+              <Link href="/delivery-policy" className="font-semibold text-[#8B1E2D] hover:underline">
+                See where we deliver
+              </Link>
             </p>
-
-            <form onSubmit={handlePincodeCheck} className="flex gap-2 pt-1">
-              <input
-                type="text"
-                maxLength={6}
-                placeholder="Enter Pincode (e.g. 2191)"
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value)}
-                className="flex-1 px-3 py-2 text-xs rounded-xl bg-white border border-[#EADBCE] text-[#2B170B] focus:outline-none focus:border-[#C2410C]"
-              />
-              <button
-                type="submit"
-                className="bg-[#3A1407] text-white text-xs font-bold px-5 py-2 rounded-xl hover:bg-[#250D04] transition-colors"
-              >
-                Check
-              </button>
-            </form>
-
-            {pincodeStatus === "valid" && (
-              <p className="text-xs font-medium text-emerald-700 flex items-center gap-1.5 pt-1">
-                <Check className="w-4 h-4" />
-                Delivery available! We&apos;ll confirm your delivery date and window with your order.
-              </p>
-            )}
-            {pincodeStatus === "invalid" && (
-              <p className="text-xs font-medium text-red-600 pt-1">
-                Please enter a valid 6-digit pincode.
-              </p>
-            )}
           </div>
         </div>
       </div>

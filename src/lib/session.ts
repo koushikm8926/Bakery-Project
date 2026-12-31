@@ -14,6 +14,8 @@ export type CurrentUser = {
   email: string;
   phone: string | null;
   role: Role;
+  /** True once the person has proven they own the mailbox (Google, or a link sent to it). */
+  emailVerified: boolean;
 };
 
 // Anything else (missing credentials, Firebase unreachable) is a real fault, not a signed-out visitor.
@@ -42,7 +44,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     `select id, name, email, phone from "user" where id = $1`,
     [token.uid]
   );
-  return user && { ...user, role: roleFor(token) };
+  return user && { ...user, role: roleFor(token), emailVerified: token.email_verified === true };
 }
 
 /**

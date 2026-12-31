@@ -23,14 +23,12 @@ export default function ContactPage() {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  // Opens WhatsApp with the message filled in; the customer presses send there.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const text = `Hi Sandton Bakery!\n\n${queryType}\n${message.trim()}\n\n${name.trim()}\n${mobile.trim()}\n${email.trim()}`;
+    window.open(`https://wa.me/27633835284?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     setSubmitted(true);
-    setName("");
-    setMobile("");
-    setEmail("");
-    setMessage("");
-    setTimeout(() => setSubmitted(false), 5000);
   };
 
   return (
@@ -158,7 +156,7 @@ export default function ContactPage() {
               </div>
               <p className="text-xs text-[#8C7A6B] mt-1">
                 Have a question, feedback or special custom cake request? Fill in the form below
-                and our head chef will get back to you shortly.
+                and send it to us on WhatsApp.
               </p>
             </div>
 
@@ -166,7 +164,7 @@ export default function ContactPage() {
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5 text-xs font-bold text-emerald-800">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                 <span>
-                  Thank you! Your message has been sent. We will respond within 2 hours.
+                  WhatsApp has opened with your message. Press send there to reach us, or call +27 63 383 5284.
                 </span>
               </div>
             )}
@@ -252,7 +250,7 @@ export default function ContactPage() {
                 type="submit"
                 className="bg-[#3A1407] hover:bg-[#250D04] text-white font-bold text-xs py-3 px-8 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-md active:scale-98"
               >
-                <span>Send Message</span>
+                <span>Send on WhatsApp</span>
                 <Send className="w-3.5 h-3.5" />
               </button>
             </form>
