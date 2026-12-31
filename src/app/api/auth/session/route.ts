@@ -6,13 +6,14 @@ import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { SESSION_COOKIE, SESSION_SECONDS } from "@/lib/session-cookie";
 import { queryOne } from "@/lib/db";
 import { str } from "@/lib/format";
+import { requestHost } from "@/lib/request-host";
 
 const fail = (status: number, message: string) => NextResponse.json({ message }, { status });
 
 /** Blocks other websites from signing visitors in or out. */
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  return !!origin && URL.canParse(origin) && new URL(origin).host === request.headers.get("host");
+  return !!origin && URL.canParse(origin) && new URL(origin).host === requestHost(request.headers);
 }
 
 /** The signed-in user, for client components. */

@@ -85,7 +85,8 @@ export function AdminSidebar({ user }: { user: { name: string; email: string; ro
 
       <div className="p-3 border-t border-white/10 space-y-1">
         <Link
-          href="/"
+          href="/shop"
+          prefetch={false}
           className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-[#E8DCD0] hover:bg-white/8 hover:text-white"
         >
           <Store className="w-[18px] h-[18px] text-[#C9B8A8]" />

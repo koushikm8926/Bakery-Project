@@ -52,7 +52,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 export async function requirePermission(permission: Permission): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
-  if (!isStaff(user.role)) redirect("/");
+  if (!isStaff(user.role)) redirect("/shop");
   if (!can(user.role, permission)) redirect("/admin?denied=1");
   return user;
 }

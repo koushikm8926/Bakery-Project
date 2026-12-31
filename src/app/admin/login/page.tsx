@@ -150,7 +150,8 @@ export default function AdminLoginPage() {
           </form>
 
           <Link
-            href="/"
+            href="/shop"
+            prefetch={false}
             className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#6B5646] hover:text-[#8B1E2D]"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden />
